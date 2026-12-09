@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel de Metas</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -27,13 +29,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 
 <style>
 .auth{max-width:420px;margin:0 auto;padding:12vh 18px 40px}
-.logo{width:64px;height:64px;border-radius:20px;background:var(--grad);display:grid;place-items:center;margin-bottom:18px;box-shadow:0 10px 30px rgba(255,77,90,.4)}
+.logo{display:block;width:220px;max-width:70%;height:auto;border-radius:16px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .auth h1{font-size:32px;margin-bottom:6px}.auth p{color:var(--mut);margin:0 0 22px}
 .auth .card{padding:18px}
 .lnk{display:block;width:100%;margin-top:14px;background:none;border:0;color:var(--ink);text-decoration:underline;font-size:14px;min-height:40px}
 </style>
 <section id="auth" class="auth" hidden>
- <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+ <img class="logo" src="logo.png" alt="Barbeiro Meta">
  <h1 id="at">Entrar</h1>
  <p>Painel de metas e comissão para barbeiros.</p>
  <form id="af" class="card" novalidate>
