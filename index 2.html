@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Metas</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0f;--card:rgba(255,255,255,.055);--ink:#f4f4f6;--mut:#9a9aa8;--line:rgba(255,255,255,.09);--red:#ff4d5a;--blue:#5b8cff;--ok:#2ecc71;--grad:linear-gradient(135deg,#ff4d5a,#ff8a3d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;background:radial-gradient(900px 520px at 0% -10%,rgba(255,77,90,.16),transparent 60%),radial-gradient(800px 480px at 100% 0%,rgba(91,140,255,.16),transparent 60%),#0a0a0f;background-attachment:fixed;min-height:100vh}
+h1,h2,h3,.big{font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.1}
+.big,.n,.gv,.rwv b{font-variant-numeric:tabular-nums}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn{min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--grad);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(255,77,90,.35)}
+.btn:disabled{opacity:.6}
+.ghost{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;font-weight:600}
+.fld{display:block;margin-bottom:12px;font-size:13px;color:var(--mut);font-weight:600}
+.fld input{display:block;width:100%;margin-top:5px;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:16px}
+.err{color:#ff9aa2;font-size:14px;min-height:20px;margin:4px 0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<div id="load" class="wrap" style="padding-top:40vh;text-align:center;color:var(--mut)">Carregando…</div>
+
+<style>
+.auth{max-width:420px;margin:0 auto;padding:12vh 18px 40px}
+.logo{display:block;width:220px;max-width:70%;height:auto;border-radius:16px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.auth h1{font-size:32px;margin-bottom:6px}.auth p{color:var(--mut);margin:0 0 22px}
+.auth .card{padding:18px}
+.lnk{display:block;width:100%;margin-top:14px;background:none;border:0;color:var(--ink);text-decoration:underline;font-size:14px;min-height:40px}
+</style>
+<section id="auth" class="auth" hidden>
+ <img class="logo" src="logo.png" alt="Barbeiro Meta">
+ <h1 id="at">Entrar</h1>
+ <p>Painel de metas e comissão para barbeiros.</p>
+ <form id="af" class="card" novalidate>
+  <label class="fld">E-mail<input id="aem" type="email" autocomplete="email" inputmode="email" required></label>
+  <label class="fld">Senha<input id="apw" type="password" autocomplete="current-password" minlength="6" required></label>
+  <p class="err" id="aer" aria-live="polite"></p>
+  <button class="btn" id="abt" style="width:100%">Entrar</button>
+ </form>
+ <button class="lnk" id="afg" type="button">Esqueci minha senha</button>
+ <button class="lnk" id="amd" type="button">Não tem conta? Criar conta</button>
+</section>
+
+<section id="rst" class="auth" hidden>
+ <h1>Nova senha</h1>
+ <p>Digite a nova senha da sua conta.</p>
+ <form id="rf" class="card" novalidate>
+  <label class="fld">Nova senha<input id="rpw" type="password" autocomplete="new-password" minlength="6" required></label>
+  <label class="fld">Repita a nova senha<input id="rpw2" type="password" autocomplete="new-password" minlength="6" required></label>
+  <p class="err" id="rer" aria-live="polite"></p>
+  <button class="btn" id="rbt" style="width:100%">Salvar nova senha</button>
+ </form>
+</section>
+
+<section id="onb" class="auth" hidden>
+ <h1>Bem-vindo!</h1>
+ <p>Escolha como você vai usar o painel.</p>
+ <form id="of1" class="card" style="margin-bottom:14px">
+  <h3 style="font-size:18px;margin-bottom:4px">Sou dono da barbearia</h3>
+  <p style="font-size:13px;margin-bottom:14px">Cria a barbearia e um código para convidar seus barbeiros.</p>
+  <label class="fld">Nome da barbearia<input id="obn" required></label>
+  <label class="fld">Seu nome<input id="on1" autocomplete="name" required></label>
+  <button class="btn" style="width:100%">Criar barbearia</button>
+ </form>
+ <form id="of2" class="card">
+  <h3 style="font-size:18px;margin-bottom:4px">Sou barbeiro</h3>
+  <p style="font-size:13px;margin-bottom:14px">Digite o código que o dono te mandou.</p>
+  <label class="fld">Código de convite<input id="ocd" autocapitalize="characters" required style="text-transform:uppercase;letter-spacing:.15em"></label>
+  <label class="fld">Seu nome<input id="on2" autocomplete="name" required></label>
+  <button class="btn" style="width:100%">Entrar na barbearia</button>
+ </form>
+ <p class="err" id="oer" aria-live="polite"></p>
+ <button class="lnk" data-sair>Sair desta conta</button>
+</section>
+
+<div id="app" hidden>
+<style>
+.bar{display:flex;align-items:center;gap:10px;padding-top:12px}
+.bar div{flex:1}.bar b{display:block;font-size:16px}.bar small{color:var(--mut);font-size:12px}
+.tabs{position:sticky;top:0;z-index:20;background:rgba(10,10,15,.75);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);margin-top:10px}
+.tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:#d8d8e0;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--grad);color:#fff;box-shadow:0 6px 20px rgba(255,77,90,.35)}
+.mn{display:flex;align-items:center;gap:8px;margin:14px 0 4px}
+.mn b{flex:1;text-align:center;font-size:17px}
+.mn button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+</style>
+<div class="wrap bar"><div><b id="bn"></b><small id="un"></small></div><button class="ghost" data-sair>Sair</button></div>
+<nav class="tabs" id="tabs"><div class="wrap"><button data-tab="met">Metas</button><button data-tab="cfg">Valores</button><button data-tab="eq">Equipe</button></div></nav>
+<div class="wrap mn"><button id="mprev" aria-label="Mês anterior">‹</button><b id="mt"></b><button id="mnext" aria-label="Próximo mês">›</button></div>
+
+<div id="metv">
+<style>
+.top{padding-top:6px;padding-bottom:4px}
+.wki{color:var(--mut);font-size:14px}.wki b{color:var(--ink)}
+.lab{color:var(--mut);font-weight:600;font-size:13px;margin-top:12px}
+.score{font-size:clamp(40px,11vw,60px);letter-spacing:-.04em;margin-top:2px}
+.sub{color:var(--mut);font-size:13px}
+.pole{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.pole i{display:block;height:100%;width:0;background:var(--grad);box-shadow:0 0 18px rgba(255,77,90,.55);transition:width .4s}
+.msg{color:#d8d8e0;font-weight:600;font-size:14px;margin-top:8px}
+.rw{position:relative;display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 12px 8px 8px;border-radius:18px}
+.lv{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 9px 'Plus Jakarta Sans',sans-serif;text-transform:uppercase;color:#161616;background:var(--lc);box-shadow:0 0 0 3px #15151c,0 0 0 5px var(--lc),0 0 22px var(--lc)}
+.rwt{flex:1}.rwl,.rwn,.rwv{color:var(--mut);font-size:12px}.rwv b{font-size:18px;color:var(--ink)}
+.rwb{height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:5px 0 3px}.rwb i{display:block;height:100%;background:var(--lc);transition:width .4s}
+.pop{position:absolute;right:14px;top:2px;font-weight:800;color:#5fe39a;opacity:0;pointer-events:none}
+.pop.go{animation:up 1.1s ease-out}@keyframes up{20%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+.list h2,.mes h2{font-size:19px;margin:18px 0 8px}
+.it{padding:11px 12px;margin-bottom:7px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border-radius:18px}
+.it b{font-size:15px}.pr,.gm{font-size:13px;color:var(--mut)}.gm b{color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:4px}
+.ctl button{width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:21px;font-weight:600}
+.ctl button.p{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(255,77,90,.35)}
+.ctl button:disabled{opacity:.35}
+.n{font-weight:800;font-size:20px;min-width:54px;text-align:center;white-space:nowrap}.n small{font-size:13px;color:var(--mut)}
+.mb{grid-column:1/-1;height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.mb i{display:block;height:100%;background:linear-gradient(90deg,#5b8cff,#47d1ff)}.mb i.done{background:linear-gradient(90deg,#2ecc71,#9be15d)}
+.tag{font-size:13px;font-weight:700;color:#5fe39a}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.dh{font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.cal button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px}
+.cal .on{background:rgba(91,140,255,.16);border-color:rgba(91,140,255,.7)}
+.cal .ok{background:rgba(46,204,113,.16);border-color:rgba(46,204,113,.75);color:#c8f7da}
+.cal .ko{background:rgba(255,77,90,.14);border-color:rgba(255,77,90,.7);color:#ffd3d7}
+.cal .hj{box-shadow:inset 0 0 0 2px var(--red)}
+.cal .sel{outline:2px solid #fff;outline-offset:-2px}
+.pt{width:6px;height:6px;border-radius:50%;background:#2ecc71;margin-top:2px}
+.dia{padding:12px;margin-bottom:12px}.dia h3{font-size:16px;margin-bottom:6px}
+.dia .l{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dia .tot{display:flex;justify-content:space-between;padding-top:8px;font-weight:700}
+.vz{color:var(--mut);font-size:14px;margin:0}
+.gold{position:relative;overflow:hidden;border-radius:20px;padding:14px;margin:4px 0 30px;color:#3a2a00;background:linear-gradient(135deg,#fff3b0,#f5c842 35%,#d4a017 70%,#f7d76b);box-shadow:0 14px 40px rgba(212,160,23,.28)}
+.gold .gl{font-weight:600;font-size:13px}.gold .gv{font-weight:800;font-size:clamp(34px,9vw,46px);line-height:1;margin:6px 0 4px}
+.gold .gb{height:12px;border-radius:7px;background:#7a5a0033;overflow:hidden;margin-top:10px}.gold .gb i{display:block;height:100%;background:linear-gradient(90deg,#8a6200,#5a3f00)}
+.gold .gs{font-size:13px;margin-top:6px;font-weight:700}
+.gold .tg{display:flex;gap:6px;margin-top:12px}
+.gold .tg button{min-height:36px;padding:0 14px;border-radius:21px;border:1.5px solid #5a3f00;background:transparent;color:#3a2a00;font-weight:700}
+.gold .tg button.on{background:#3a2a00;color:#fff3b0}
+</style>
+<header class="wrap top">
+ <div class="wki" id="wki"></div>
+ <div class="lab">Sua comissão nesta semana</div>
+ <div class="big score" id="com">R$ 0</div><div class="sub" id="falta"></div>
+ <div class="pole"><i id="bar"></i></div>
+ <div class="msg" id="msg"></div>
+ <div class="rw card" id="rw"><div class="lv" id="lv">Bronze</div><div class="rwt"><div class="rwl">Seu acumulado no mês</div><div class="rwv"><b id="acc">R$ 0</b> · <span id="accn">0</span> feitos</div><div class="rwb"><i id="accb"></i></div><div class="rwn" id="accx"></div></div><span class="pop" id="pop" aria-live="polite"></span></div>
+</header>
+<main class="wrap list">
+ <h2>Calendário</h2>
+ <div class="cal" id="cal"></div>
+ <div class="dia card" id="dia"></div>
+ <h2>Serviços</h2><div id="srv"></div>
+ <h2>Produtos</h2><div id="prd"></div>
+ <h2>Prêmio</h2><div class="gold" id="gold"></div>
+</main>
+</div>
+
+<style>
+.cfg h2{font-size:19px;margin:16px 0 6px}.dica{font-size:13px;color:var(--mut);margin:0 0 12px}
+.cf{padding:12px;margin-bottom:8px}
+.cn{width:100%;font-weight:700;font-size:16px;border:0;border-bottom:1px dashed var(--line);background:transparent;color:var(--ink);padding:2px 0 4px;margin-bottom:8px}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cg label{font-size:12px;color:var(--mut);font-weight:600}
+.in{display:flex;align-items:center;gap:4px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 10px;min-height:44px;background:rgba(255,255,255,.04)}
+.in input{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:16px;padding:0}
+.in input:focus-visible{outline:none}.in:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.in em{font-style:normal;color:var(--mut);font-size:14px}
+.cout{margin-top:10px;background:rgba(46,204,113,.12);color:#c8f7da;border-radius:12px;padding:8px 10px;font-size:14px}.cout b{font-size:18px}
+.del{margin-top:10px}
+.add{width:100%;min-height:46px;border-radius:16px;border:2px dashed rgba(255,255,255,.16);background:transparent;color:#d8d8e0;font-weight:700;margin:2px 0 10px}
+.cres{padding:16px;margin:10px 0 30px}.cres p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.code{display:flex;align-items:center;gap:12px;padding:16px;margin:12px 0}
+.code b{flex:1;font-size:34px;letter-spacing:.18em;font-weight:800}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:12px;margin-bottom:8px}
+.mem small{display:block;color:var(--mut);font-size:12px}.mem .v{text-align:right;font-weight:800;white-space:nowrap}
+</style>
+<section class="wrap cfg" id="cfgv" hidden>
+ <p class="dica" style="margin-top:12px">Coloque o valor cobrado, a porcentagem do barbeiro e a meta por semana. Tudo salva sozinho e aparece para a equipe.</p>
+ <h2>Serviços</h2><div id="cs"></div><button class="add" data-add="servico">+ Adicionar serviço</button>
+ <h2>Produtos</h2><div id="cp"></div><button class="add" data-add="produto">+ Adicionar produto</button>
+ <div class="cres card" id="cres"></div>
+</section>
+<section class="wrap cfg" id="eqv" hidden>
+ <h2>Código de convite</h2>
+ <p class="dica">Mande este código para seus barbeiros. Eles criam a conta neste mesmo link e digitam o código.</p>
+ <div class="code card"><b id="cod"></b><button class="ghost" id="cpy">Copiar</button></div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Comissão da equipe</h2><button class="ghost" id="rfr">Atualizar</button></div>
+ <p class="dica" id="eqw"></p>
+ <div id="mems"></div>
+</section>
+</div>
+
+<style>
+.mdl{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
+.mbx{background:#15151c;border:1px solid var(--line);border-radius:24px;padding:22px;max-width:380px;width:100%}
+.mbx h3{font-size:24px;margin-bottom:6px}.mbx p{margin:0 0 18px}
+.mbt{display:flex;gap:10px}.mbt button{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#2a1418;border:1px solid var(--red);color:#ffd3d7;padding:12px 16px;border-radius:14px;max-width:92vw;z-index:60;transition:transform .3s;font-size:14px;visibility:hidden}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+</style>
+<div class="mdl" id="mdl" hidden><div class="mbx" role="dialog" aria-modal="true" aria-labelledby="mtt"><h3 id="mtt">Tem certeza?</h3><p id="mtx"></p><div class="mbt"><button class="ghost" id="mcn" style="min-height:48px">Cancelar</button><button class="btn" id="mcf">Sim, confirmar</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+{
+let RECOV=/type=recovery/.test(location.hash+location.search);
+const SB=supabase.createClient('https://pptikdqyifyzbrsjkntd.supabase.co','sb_publishable_sxFkTb_uWSgzjSkIp51fag_o2pGxMpE');
+const q=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=v=>{v=+v||0;return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
+const pad=n=>String(n).padStart(2,'0');
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const LV=[[0,'Bronze','#c98a4b'],[.3,'Prata','#c9ccd1'],[.7,'Ouro','#e5b93a']];
+const NOW=new Date();
+let U=null,M=null,IT=[],VD=[],MEM=[],S=[],P=[],ALL=[],A={},TAB='met',GM='s',MC=null,prev=null,prevL=0;
+let Y=NOW.getFullYear(),MO=NOW.getMonth(),DAY=NOW.getDate();
+const B=()=>M&&M.barbearia_id,DONO=()=>!!M&&M.papel==='dono';
+const ds=d=>`${Y}-${pad(MO+1)}-${pad(d)}`;
+const dim=()=>new Date(Y,MO+1,0).getDate();
+const WKS=()=>{const n=dim(),w=[];let a=1;for(let d=2;d<=n;d++)if(new Date(Y,MO,d).getDay()===1){w.push([a,d-1]);a=d}w.push([a,n]);return w};
+const wof=d=>WKS().findIndex(([a,b])=>d>=a&&d<=b);
+const hoje=d=>Y===NOW.getFullYear()&&MO===NOW.getMonth()&&d===NOW.getDate();
+const toast=t=>{const e=q('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),4000)};
+const show=id=>{for(const s of ['load','auth','onb','app','rst'])q(s).hidden=s!==id};
+const tr=m=>{m=String(m||'');if(/Invalid login/i.test(m))return 'E-mail ou senha errados.';if(/already registered/i.test(m))return 'Esse e-mail já tem conta. Toque em "Já tenho conta" e entre.';if(/Password should/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';if(/Email not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar (veja sua caixa de entrada).';if(/valid email|invalid format/i.test(m))return 'Digite um e-mail válido.';if(/fetch|network/i.test(m))return 'Sem conexão. Verifique a internet.';return m};
+
+const mk=x=>({...x,c:Math.round(num(x.valor)*Math.min(100,num(x.pct)))/100,m:Math.round(num(x.meta_semana))});
+const prep=()=>{const L=IT.map(mk).sort((a,b)=>(a.ordem||0)-(b.ordem||0));S=L.filter(x=>x.tipo==='servico');P=L.filter(x=>x.tipo==='produto');ALL=[...S,...P]};
+const GOAL=()=>ALL.reduce((a,x)=>a+x.m*x.c,0);
+const agg=who=>{const o={};for(const v of VD)if(v.barbeiro===who){const k=v.dia+'|'+v.item_id;o[k]=(o[k]||0)+(v.qtd||1)}return o};
+const dk=(d,id,a=A)=>a[ds(d)+'|'+id]||0;
+const wc=(w,id,a=A)=>{const [x,y]=WKS()[w];let k=0;for(let d=x;d<=y;d++)k+=dk(d,id,a);return k};
+const sumW=(w,a=A)=>{let c=0,n=0;for(const x of ALL){const k=wc(w,x.id,a);n+=k;c+=k*x.c}return{c,n}};
+const sumM=(a=A)=>WKS().reduce((s,_,i)=>{const r=sumW(i,a);s.c+=r.c;s.n+=r.n;return s},{c:0,n:0});
+
+/* ---------- login ---------- */
+let MODE='in';
+const setMode=m=>{MODE=m;q('at').textContent=m==='in'?'Entrar':'Criar conta';q('abt').textContent=m==='in'?'Entrar':'Criar conta';q('amd').textContent=m==='in'?'Não tem conta? Criar conta':'Já tenho conta';q('apw').autocomplete=m==='in'?'current-password':'new-password';q('afg').hidden=m!=='in';q('aer').textContent=''};
+q('amd').addEventListener('click',()=>setMode(MODE==='in'?'up':'in'));
+q('af').addEventListener('submit',async e=>{e.preventDefault();const em=q('aem').value.trim(),pw=q('apw').value,b=q('abt');q('aer').textContent='';
+ if(!em||pw.length<6){q('aer').textContent='Digite o e-mail e uma senha com pelo menos 6 caracteres.';return}
+ b.disabled=true;try{const r=MODE==='in'?await SB.auth.signInWithPassword({email:em,password:pw}):await SB.auth.signUp({email:em,password:pw});
+  if(r.error)throw r.error;if(MODE==='up'&&!r.data.session)q('aer').textContent='Conta criada! Abra seu e-mail, toque no link de confirmação e depois entre aqui.'}
+ catch(err){q('aer').textContent=tr(err.message)}finally{b.disabled=false}});
+
+q('afg').addEventListener('click',async()=>{const em=q('aem').value.trim(),b=q('afg');q('aer').textContent='';
+ if(!em){q('aer').textContent='Digite seu e-mail acima e toque de novo em "Esqueci minha senha".';q('aem').focus();return}
+ b.disabled=true;try{const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;
+  q('aer').textContent='Pronto! Enviamos um link para '+em+'. Abra seu e-mail e toque no link para criar uma nova senha.'}
+ catch(err){q('aer').textContent=/rate|seconds/i.test(err.message)?'Aguarde um minuto antes de pedir outro link.':tr(err.message)}finally{b.disabled=false}});
+q('rf').addEventListener('submit',async e=>{e.preventDefault();const p1=q('rpw').value,p2=q('rpw2').value,b=q('rbt');q('rer').textContent='';
+ if(p1.length<6){q('rer').textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+ if(p1!==p2){q('rer').textContent='As duas senhas não são iguais.';return}
+ b.disabled=true;try{const r=await SB.auth.updateUser({password:p1});if(r.error)throw r.error;
+  RECOV=false;history.replaceState(null,'',location.pathname);toast('Senha alterada!');reboot()}
+ catch(err){q('rer').textContent=/different from the old/i.test(err.message)?'A nova senha precisa ser diferente da antiga.':/session|expired|missing/i.test(err.message)?'O link expirou. Volte e peça outro em "Esqueci minha senha".':tr(err.message)}finally{b.disabled=false}});
+
+async function boot(s){
+ if(RECOV&&s){show('rst');return}
+ if(!s){U=null;M=null;IT=[];VD=[];MEM=[];show('auth');return}
+ if(U&&M&&s.user.id===U.id)return;
+ U=s.user;show('load');
+ const r=await SB.from('membros').select('papel,nome,barbearia_id,barbearias(nome,codigo)').eq('user_id',U.id);
+ if(r.error){toast('Erro ao carregar: '+tr(r.error.message));show('auth');return}
+ if(!r.data.length){M=null;show('onb');return}
+ M=r.data[0];await loadAll();show('app');setTab(TAB)}
+SB.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){RECOV=true;setTimeout(()=>show('rst'),0);return}if(ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED')return;setTimeout(()=>boot(s),0)});
+const reboot=async()=>{M=null;const {data}=await SB.auth.getSession();boot(data.session)};
+const onb=async(fn,args,e)=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;q('oer').textContent='';
+ const r=await SB.rpc(fn,args);b.disabled=false;if(r.error){q('oer').textContent=tr(r.error.message);return}reboot()};
+q('of1').addEventListener('submit',e=>onb('criar_barbearia',{nome_barbearia:q('obn').value,seu_nome:q('on1').value},e));
+q('of2').addEventListener('submit',e=>onb('entrar_barbearia',{cod:q('ocd').value,seu_nome:q('on2').value},e));
+
+/* ---------- dados ---------- */
+async function loadV(noDraw){if(!M)return;let all=[],f=0;
+ for(;;){const r=await SB.from('vendas').select('id,barbeiro,item_id,dia,qtd').eq('barbearia_id',B()).gte('dia',ds(1)).lte('dia',ds(dim())).order('id').range(f,f+999);
+  if(r.error){toast('Erro ao carregar vendas: '+tr(r.error.message));return}all=all.concat(r.data);if(r.data.length<1000)break;f+=1000}
+ VD=all;if(!noDraw)draw()}
+async function loadAll(){const [a,,c]=await Promise.all([SB.from('itens').select('*').eq('barbearia_id',B()),loadV(true),DONO()?SB.from('membros').select('user_id,nome,papel').eq('barbearia_id',B()):Promise.resolve({data:[]})]);
+ if(a.error)toast('Erro ao carregar serviços: '+tr(a.error.message));IT=a.data||[];MEM=c.data||[];prep()}
+
+/* ---------- desenho ---------- */
+const row=x=>{const w=wof(DAY),k=wc(w,x.id),kd=dk(DAY,x.id),pc=x.m?Math.min(100,k/x.m*100):0;
+ return `<div class="it card"><div><b>${esc(x.nome)||'Sem nome'}</b><div class="pr">Você ganha ${R(x.c)} por venda${x.m?'':' · bônus'}${kd?` · <b style="font-size:13px;color:var(--ok)">${kd} no dia ${DAY}</b>`:''}</div>${x.m&&k>=x.m?'<div class="tag">Meta batida!</div>':''}</div>
+ <div class="ctl"><button aria-label="Tirar ${esc(x.nome)}" data-a="-1" data-i="${esc(x.id)}" ${kd?'':'disabled'}>−</button><span class="n">${k}${x.m?`<small>/${x.m}</small>`:''}</span><button class="p" aria-label="Somar ${esc(x.nome)}" data-a="1" data-i="${esc(x.id)}">+</button></div>
+ <div class="gm">Você já ganhou: <b>${R(k*x.c)}</b>${x.m?` de ${R(x.m*x.c)} da meta`:''}</div>
+ ${x.m?`<div class="mb"><i class="${k>=x.m?'done':''}" style="width:${pc}%"></i></div>`:''}</div>`};
+function draw(){
+ if(!M||!U)return;
+ A=agg(U.id);
+ q('bn').textContent=(M.barbearias&&M.barbearias.nome)||'Minha barbearia';
+ q('un').textContent=(M.nome||U.email)+(DONO()?' · dono':' · barbeiro');
+ q('mt').textContent=MES[MO][0].toUpperCase()+MES[MO].slice(1)+' de '+Y;
+ const W=WKS(),w=wof(DAY),[a,b]=W[w],G=GOAL(),{c}=sumW(w),pc=G?Math.min(100,c/G*100):0;
+ q('wki').innerHTML=`<b>Semana ${w+1}: ${a} a ${b} de ${MES[MO]}</b>`;
+ q('com').textContent=R(c);q('bar').style.width=pc+'%';
+ q('falta').textContent=!G?'O dono ainda não colocou as metas':c>=G?'Meta da semana batida':'Faltam '+R(G-c)+' de comissão';
+ q('msg').textContent=G&&c>=G?'Semana fechada! Tudo que vier agora é extra.':G&&c>=G/2?'Passou da metade, segue firme!':'Ofereça sobrancelha e produto em todo corte.';
+ {const mm=sumM(),MG=G*W.length;let L=0;LV.forEach((v,i)=>{if(MG&&mm.c>=v[0]*MG)L=i});const nx=LV[L+1],rw=q('rw');
+  rw.style.setProperty('--lc',LV[L][2]);q('lv').textContent=LV[L][1];q('acc').textContent=R(mm.c);q('accn').textContent=mm.n;
+  q('accb').style.width=(nx&&MG?Math.min(100,(mm.c-LV[L][0]*MG)/((nx[0]-LV[L][0])*MG)*100):MG?100:0)+'%';
+  q('accx').textContent=!MG?'':nx?'Faltam '+R(nx[0]*MG-mm.c)+' para o nível '+nx[1]:'Nível máximo! Você chegou no Ouro';
+  if(prev!==null&&mm.c>prev){const p=q('pop');p.textContent=L>prevL?'Subiu para '+LV[L][1]+'!':'+'+R(mm.c-prev);p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
+  prev=mm.c;prevL=L}
+ {let h=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="dh">${x}</div>`).join('');h+='<div></div>'.repeat((new Date(Y,MO,1).getDay()+6)%7);
+  const st=W.map(([x,y],i)=>G&&sumW(i).c>=G?' ok':new Date()>new Date(Y,MO,y,23,59)?' ko':'');
+  for(let d=1;d<=dim();d++){const i=wof(d),sold=ALL.some(x=>dk(d,x.id)>0);
+   h+=`<button class="${i===w?'on':''}${st[i]}${hoje(d)?' hj':''}${d===DAY?' sel':''}" data-d="${d}" aria-label="${d} de ${MES[MO]}${sold?', teve venda':''}">${d}${sold?'<i class="pt"></i>':''}</button>`}
+  q('cal').innerHTML=h}
+ {const its=ALL.map(x=>({x,k:dk(DAY,x.id)})).filter(o=>o.k>0),tn=its.reduce((s,o)=>s+o.k,0),tc=its.reduce((s,o)=>s+o.k*o.x.c,0);
+  q('dia').innerHTML=`<h3>Vendas de ${DS[new Date(Y,MO,DAY).getDay()]}, ${DAY} de ${MES[MO]}</h3>`+(its.length?its.map(o=>`<div class="l"><span>${esc(o.x.nome)} × ${o.k}</span><span>${R(o.k*o.x.c)}</span></div>`).join('')+`<div class="tot"><span>${tn} ${tn===1?'item':'itens'}</span><span>${R(tc)} de comissão</span></div>`:'<p class="vz">Nenhuma venda marcada neste dia. Toque num dia do calendário para ver ou marcar.</p>')}
+ q('srv').innerHTML=S.map(row).join('')||'<p class="vz">Nenhum serviço cadastrado.</p>';
+ q('prd').innerHTML=P.map(row).join('')||'<p class="vz">Nenhum produto cadastrado.</p>';
+ {const mm=GM==='m',alvo=mm?G*W.length:G,at=mm?sumM().c:c,p=alvo?Math.min(100,at/alvo*100):0;
+  q('gold').innerHTML=`<div class="gl">${mm?'Batendo todas as metas no mês inteiro, você ganha':'Batendo todas as metas da semana, você ganha'}</div><div class="gv">${R(alvo)}</div><div class="gl">${mm?W.length+' semanas × '+R(G):'Soma da meta de cada serviço e produto'}</div><div class="gb"><i style="width:${p}%"></i></div><div class="gs">${alvo&&p>=100?'Prêmio completo! Você fez tudo.':'Você já tem '+R(at)+' · faltam '+R(Math.max(0,alvo-at))}</div><div class="tg"><button data-gm="s" class="${mm?'':'on'}">Semana</button><button data-gm="m" class="${mm?'on':''}">Mês</button></div>`}
+ if(TAB==='eq')drawEq()}
+
+const vs=v=>esc(String(v??'').replace('.',','));
+const cout=x=>{x=mk(x);return `Barbeiro ganha <b>${R(x.c)}</b> por ${x.tipo==='servico'?'serviço':'venda'} · ${x.m?'na meta da semana: '+R(x.m*x.c):'sem meta (bônus)'}`};
+const card=x=>`<div class="cf card" data-id="${esc(x.id)}"><input class="cn" data-f="nome" value="${esc(x.nome)}" placeholder="${x.tipo==='servico'?'Nome do serviço':'Nome do produto'}" aria-label="Nome"><div class="cg"><label>Valor<span class="in"><em>R$</em><input data-f="valor" inputmode="decimal" value="${vs(x.valor)}" placeholder="0"></span></label><label>% barbeiro<span class="in"><input data-f="pct" inputmode="decimal" value="${vs(x.pct)}" placeholder="0"><em>%</em></span></label><label>Meta/sem.<span class="in"><input data-f="meta_semana" inputmode="numeric" value="${vs(x.meta_semana)}" placeholder="0"></span></label></div><div class="cout">${cout(x)}</div><button class="ghost del" data-del="${esc(x.id)}">Remover</button></div>`;
+const cres=()=>{const G=GOAL();q('cres').innerHTML=`<div style="font-size:14px;color:var(--mut)">Batendo todas as metas da semana, cada barbeiro ganha</div><div class="big" style="font-size:clamp(32px,9vw,44px);margin:6px 0">${R(G)}</div><p>No mês (${WKS().length} semanas): <b style="color:var(--ink)">${R(G*WKS().length)}</b> · ${ALL.length} itens nas metas</p>`};
+const drawCfg=()=>{q('cs').innerHTML=S.map(card).join('');q('cp').innerHTML=P.map(card).join('');cres()};
+function drawEq(){q('cod').textContent=(M.barbearias&&M.barbearias.codigo)||'——';
+ const w=wof(DAY),[a,b]=WKS()[w];q('eqw').textContent=`Semana ${w+1} (${a} a ${b} de ${MES[MO]}) e mês de ${MES[MO]}. Toque em Atualizar para ver as vendas mais recentes.`;
+ q('mems').innerHTML=MEM.map(m=>{const ag=agg(m.user_id),sw=sumW(w,ag),sm=sumM(ag);return `<div class="mem card"><div><b>${esc(m.nome)||'Sem nome'}</b><small>${m.papel==='dono'?'Dono':'Barbeiro'} · ${sm.n} ${sm.n===1?'feito':'feitos'} no mês</small></div><div class="v"><small>Semana</small>${R(sw.c)}</div><div class="v"><small>Mês</small>${R(sm.c)}</div></div>`}).join('')||'<p class="vz">Ninguém entrou ainda. Mande o código para sua equipe.</p>'}
+function setTab(t){if(!DONO())t='met';TAB=t;q('tabs').hidden=!DONO();
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ q('metv').hidden=t!=='met';q('cfgv').hidden=t!=='cfg';q('eqv').hidden=t!=='eq';
+ try{localStorage.setItem('pm-tab',t)}catch(e){}
+ if(t==='cfg')drawCfg();draw()}
+try{TAB=localStorage.getItem('pm-tab')||'met'}catch(e){}
+
+/* ---------- ações ---------- */
+const ask=(txt,fn,t)=>{q('mtt').textContent=t||'Tem certeza?';q('mtx').textContent=txt;MC=fn;q('mdl').hidden=false;q('mcf').focus()};
+const closeM=()=>{MC=null;q('mdl').hidden=true};
+async function addV(id){const t={id:'tmp',barbeiro:U.id,item_id:id,dia:ds(DAY),qtd:1};VD.push(t);draw();
+ const r=await SB.from('vendas').insert({barbearia_id:B(),item_id:id,dia:t.dia}).select('id,barbeiro,item_id,dia,qtd').single();
+ if(r.error){VD=VD.filter(v=>v!==t);draw();toast('Não salvou: '+tr(r.error.message));return}Object.assign(t,r.data)}
+async function subV(id){const k=ds(DAY),mine=VD.filter(v=>v.barbeiro===U.id&&v.item_id===id&&v.dia===k&&v.id!=='tmp');if(!mine.length)return;
+ const t=mine[mine.length-1];VD=VD.filter(v=>v!==t);draw();
+ const r=await SB.from('vendas').delete().eq('id',t.id);if(r.error){VD.push(t);draw();toast('Não consegui tirar: '+tr(r.error.message))}}
+const svT={};
+const saveIt=x=>{clearTimeout(svT[x.id]);svT[x.id]=setTimeout(async()=>{const r=await SB.from('itens').update({nome:String(x.nome||'').trim(),valor:num(x.valor),pct:Math.min(100,num(x.pct)),meta_semana:Math.round(num(x.meta_semana))}).eq('id',x.id);if(r.error)toast('Não salvou: '+tr(r.error.message))},700)};
+document.addEventListener('input',e=>{const i=e.target,cd=i.closest&&i.closest('.cf');if(!cd||!i.dataset.f)return;const x=IT.find(o=>o.id===cd.dataset.id);if(!x)return;
+ x[i.dataset.f]=i.dataset.f==='nome'?i.value:i.value.replace(',','.');prep();cd.querySelector('.cout').innerHTML=cout(x);cres();saveIt(x)});
+const chgMonth=async d=>{MO+=d;if(MO<0){MO=11;Y--}if(MO>11){MO=0;Y++}DAY=Y===NOW.getFullYear()&&MO===NOW.getMonth()?NOW.getDate():1;prev=null;VD=[];draw();await loadV()};
+document.addEventListener('click',async e=>{if(e.target.id==='mdl'){closeM();return}const t=e.target.closest('button');if(!t)return;
+ if(t.hasAttribute('data-sair')){await SB.auth.signOut();return}
+ if(t.dataset.tab){setTab(t.dataset.tab);scrollTo(0,0);return}
+ if(t.dataset.d){DAY=+t.dataset.d;draw();return}
+ if(t.dataset.gm){GM=t.dataset.gm;draw();return}
+ if(t.id==='mprev')return chgMonth(-1);
+ if(t.id==='mnext')return chgMonth(1);
+ if(t.id==='mcn'){closeM();return}
+ if(t.id==='mcf'){const f=MC;closeM();if(f)f();return}
+ if(t.dataset.i){const id=t.dataset.i,x=ALL.find(o=>o.id===id);if(!x)return;
+  if(+t.dataset.a>0)addV(id);else ask(`Tirar 1 ${x.nome} de ${DS[new Date(Y,MO,DAY).getDay()]}, ${DAY} de ${MES[MO]}?`,()=>subV(id));return}
+ if(t.dataset.add){const tp=t.dataset.add,same=IT.filter(o=>o.tipo===tp),last=same[same.length-1];t.disabled=true;
+  const r=await SB.from('itens').insert({barbearia_id:B(),tipo:tp,nome:'',valor:0,pct:last?last.pct:0,meta_semana:0,ordem:IT.reduce((a,o)=>Math.max(a,o.ordem||0),0)+1}).select('*').single();t.disabled=false;
+  if(r.error){toast('Não consegui adicionar: '+tr(r.error.message));return}IT.push(r.data);prep();drawCfg();const el=document.querySelector(`.cf[data-id="${r.data.id}"] .cn`);if(el){el.focus();el.scrollIntoView({block:'center'})}return}
+ if(t.dataset.del){const x=IT.find(o=>o.id===t.dataset.del);if(!x)return;
+  ask(`Remover "${String(x.nome||'').trim()||'Sem nome'}"? Ele sai das metas de todos, junto com as vendas já marcadas dele.`,async()=>{const r=await SB.from('itens').delete().eq('id',x.id);if(r.error){toast('Não consegui remover: '+tr(r.error.message));return}IT=IT.filter(o=>o!==x);VD=VD.filter(v=>v.item_id!==x.id);prep();drawCfg()},'Remover item?');return}
+ if(t.id==='cpy'){try{await navigator.clipboard.writeText(q('cod').textContent);t.textContent='Copiado!';setTimeout(()=>t.textContent='Copiar',1500)}catch(err){toast('Segure o código para copiar.')}return}
+ if(t.id==='rfr'){t.disabled=true;const r=await SB.from('membros').select('user_id,nome,papel').eq('barbearia_id',B());if(!r.error)MEM=r.data;await loadV();t.disabled=false}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('mdl').hidden)closeM()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M)loadV()});
+}
+</script>
+</body></html>
