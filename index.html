@@ -44,6 +44,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 #onb>h1,#onb>h1+p{text-align:center}
 #onb:not([hidden]){display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;padding-top:24px;padding-bottom:24px}
 #auth>p{margin:0 0 8px}#auth>h1{margin-bottom:18px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08) center/cover no-repeat;border:1px solid var(--line);color:var(--mut);font-weight:800;font-size:16px;overflow:hidden}
+.fto{margin:0 0 14px}.fpk{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:var(--mut);font-size:13px;font-weight:600;text-align:center}
+.fpk .av{width:84px;height:84px;font-size:30px;border:2px dashed rgba(255,255,255,.2)}.fpk .av.ok{border:2px solid transparent;box-shadow:0 0 0 2px #ff6a4a}
 .lnk{display:block;width:100%;margin-top:14px;background:none;border:0;color:var(--ink);text-decoration:underline;font-size:14px;min-height:40px}
 </style>
 <section id="auth" class="auth" hidden>
@@ -95,6 +98,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   <p style="font-size:13px;margin-bottom:14px">Digite o código que o dono te mandou.</p>
   <label class="fld">Código de convite<input id="ocd" autocapitalize="characters" required style="text-transform:uppercase;letter-spacing:.15em"></label>
   <label class="fld">Seu nome<input id="on2" autocomplete="name" required></label>
+  <div class="fto"><label class="fpk" for="ofo"><span class="av" id="ofv">+</span><span id="oft">Colocar sua foto (opcional)</span></label><input id="ofo" type="file" accept="image/*" hidden></div>
   <button class="btn" style="width:100%">Entrar na barbearia</button>
  </form>
  <p class="err" id="oer" aria-live="polite"></p>
@@ -110,7 +114,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 <div id="app" hidden>
 <style>
 .bar{display:flex;align-items:center;gap:10px;padding-top:12px}
-.bar div{flex:1}.bar b{display:block;font-size:16px}.bar small{color:var(--mut);font-size:12px}
+.bar>div:not(.av){flex:1}.bar b{display:block;font-size:16px}.bar small{color:var(--mut);font-size:12px}
 .tabs{position:sticky;top:0;z-index:20;background:rgba(10,10,15,.75);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);margin-top:10px}
 .tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px}
 .tabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:#d8d8e0;font-weight:700;font-size:14px}
@@ -119,7 +123,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .mn b{flex:1;text-align:center;font-size:17px}
 .mn button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
 </style>
-<div class="wrap bar"><div><b id="bn"></b><small id="un"></small></div><button class="ghost" data-sair>Sair</button></div>
+<div class="wrap bar"><span class="av" id="bav" hidden></span><div><b id="bn"></b><small id="un"></small></div><button class="ghost" data-sair>Sair</button></div>
 <nav class="tabs" id="tabs"><div class="wrap"><button data-tab="met">Metas</button><button data-tab="cfg">Valores</button><button data-tab="eq">Equipe</button></div></nav>
 <div class="wrap mn"><button id="mprev" aria-label="Mês anterior">‹</button><b id="mt"></b><button id="mnext" aria-label="Próximo mês">›</button></div>
 
@@ -205,11 +209,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .cres{padding:16px;margin:10px 0 30px}.cres p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .code{display:flex;align-items:center;gap:12px;padding:16px;margin:12px 0}
 .code b{flex:1;font-size:34px;letter-spacing:.18em;font-weight:800}
-.mem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:12px;margin-bottom:8px}
+.mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:12px;margin-bottom:8px}
 .mem .rm{grid-column:1/-1;justify-self:start;margin-top:4px}
 .mem small{display:block;color:var(--mut);font-size:12px}.mem .v{text-align:right;font-weight:800;white-space:nowrap}
 #rfr{margin-bottom:14px}
-.rk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;margin-bottom:8px}
+.rk{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;margin-bottom:8px}
 .rk .ps{font-weight:800;font-size:20px;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
 .rk.p1{border-color:rgba(229,185,58,.75)}.rk.p1 .ps{color:#e5b93a}
 .rk small{display:block;color:var(--mut);font-size:12px}.rk .v{font-weight:800;white-space:nowrap}
@@ -252,6 +256,7 @@ const SB=supabase.createClient('https://pptikdqyifyzbrsjkntd.supabase.co','sb_pu
 const q=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=v=>{v=+v||0;return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
+const AV=m=>{const f=m&&m.foto;return f&&/^data:image\//.test(f)?`<span class="av" style="background-image:url('${f}')" role="img" aria-label="Foto de ${esc(m.nome)}"></span>`:`<span class="av" aria-hidden="true">${esc((String(m&&m.nome||'?').trim()[0]||'?').toUpperCase())}</span>`};
 const pad=n=>String(n).padStart(2,'0');
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -306,7 +311,7 @@ async function boot(s){
  if(!s){U=null;M=null;IT=[];VD=[];MEM=[];show('auth');return}
  if(U&&M&&s.user.id===U.id)return;
  U=s.user;show('load');
- const r=await SB.from('membros').select('papel,nome,barbearia_id,barbearias(nome,codigo)').eq('user_id',U.id);
+ const r=await SB.from('membros').select('*,barbearias(nome,codigo)').eq('user_id',U.id);
  if(r.error){toast('Erro ao carregar: '+tr(r.error.message));show('auth');return}
  if(!r.data.length){M=null;show('onb');return}
  M=r.data[0];await loadAll();show('app');setTab(TAB)}
@@ -315,14 +320,21 @@ const reboot=async()=>{M=null;const {data}=await SB.auth.getSession();boot(data.
 const onb=async(fn,args,e)=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;q('oer').textContent='';
  const r=await SB.rpc(fn,args);b.disabled=false;if(r.error){q('oer').textContent=tr(r.error.message);return}reboot()};
 q('of1').addEventListener('submit',e=>onb('criar_barbearia',{nome_barbearia:q('obn').value,seu_nome:q('on1').value},e));
-q('of2').addEventListener('submit',e=>onb('entrar_barbearia',{cod:q('ocd').value,seu_nome:q('on2').value},e));
+let FOTO=null;
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const z=256,c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=z;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,z,z);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u});
+q('ofo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{FOTO=await shrink(f);const v=q('ofv');v.style.backgroundImage=`url('${FOTO}')`;v.textContent='';v.classList.add('ok');q('oft').textContent='Trocar foto'}catch{toast('Não consegui abrir essa foto. Tente outra.')}});
+q('of2').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;q('oer').textContent='';
+ const r=await SB.rpc('entrar_barbearia',{cod:q('ocd').value,seu_nome:q('on2').value});
+ if(r.error){b.disabled=false;q('oer').textContent=tr(r.error.message);return}
+ if(FOTO){const f=await SB.rpc('salvar_foto',{f:FOTO});if(f.error)toast('Você entrou, mas a foto não foi salva.')}
+ b.disabled=false;reboot()});
 
 /* ---------- dados ---------- */
 async function loadV(noDraw){if(!M)return;let all=[],f=0;
  for(;;){const r=await SB.from('vendas').select('id,barbeiro,item_id,dia,qtd').eq('barbearia_id',B()).gte('dia',ds(1)).lte('dia',ds(dim())).order('id').range(f,f+999);
   if(r.error){toast('Erro ao carregar vendas: '+tr(r.error.message));return}all=all.concat(r.data);if(r.data.length<1000)break;f+=1000}
  VD=all;if(!noDraw)draw()}
-async function loadAll(){const [a,,c]=await Promise.all([SB.from('itens').select('*').eq('barbearia_id',B()),loadV(true),DONO()?SB.from('membros').select('user_id,nome,papel').eq('barbearia_id',B()):Promise.resolve({data:[]})]);
+async function loadAll(){const [a,,c]=await Promise.all([SB.from('itens').select('*').eq('barbearia_id',B()),loadV(true),DONO()?SB.from('membros').select('*').eq('barbearia_id',B()):Promise.resolve({data:[]})]);
  if(a.error)toast('Erro ao carregar serviços: '+tr(a.error.message));IT=a.data||[];MEM=c.data||[];prep()}
 
 /* ---------- desenho ---------- */
@@ -335,6 +347,7 @@ function draw(){
  if(!M||!U)return;
  A=agg(U.id);
  q('bn').textContent=(M.barbearias&&M.barbearias.nome)||'Minha barbearia';
+ {const f=M.foto,e=q('bav');e.hidden=!(f&&/^data:image\//.test(f));if(!e.hidden)e.style.backgroundImage=`url('${f}')`}
  q('un').textContent=(M.nome||U.email)+(DONO()?' · dono':' · barbeiro');
  q('mt').textContent=MES[MO][0].toUpperCase()+MES[MO].slice(1)+' de '+Y;
  const W=WKS(),w=wof(DAY),[a,b]=W[w],G=GOAL(),{c}=sumW(w),pc=G?Math.min(100,c/G*100):0;
@@ -368,9 +381,9 @@ const cres=()=>{const G=GOAL();q('cres').innerHTML=`<div style="font-size:14px;c
 const drawCfg=()=>{q('cs').innerHTML=S.map(card).join('');q('cp').innerHTML=P.map(card).join('');cres()};
 function drawEq(){q('cod').textContent=(M.barbearias&&M.barbearias.codigo)||'——';
  const w=wof(DAY),[a,b]=WKS()[w];
- q('mems').innerHTML=MEM.map(m=>{const ag=agg(m.user_id),sw=sumW(w,ag),sm=sumM(ag);return `<div class="mem card"><div><b>${esc(m.nome)||'Sem nome'}</b><small>${m.papel==='dono'?'Dono':'Barbeiro'} · ${sm.n} ${sm.n===1?'feito':'feitos'} no mês</small></div><div class="v"><small>Semana</small>${R(sw.c)}</div><div class="v"><small>Mês</small>${R(sm.c)}</div>${U&&m.user_id!==U.id?`<button class="ghost rm" data-rmm="${esc(m.user_id)}">Excluir da equipe</button>`:''}</div>`}).join('')||'<p class="vz">Ninguém entrou ainda. Mande o código para sua equipe.</p>';
+ q('mems').innerHTML=MEM.map(m=>{const ag=agg(m.user_id),sw=sumW(w,ag),sm=sumM(ag);return `<div class="mem card">${AV(m)}<div><b>${esc(m.nome)||'Sem nome'}</b><small>${m.papel==='dono'?'Dono':'Barbeiro'} · ${sm.n} ${sm.n===1?'feito':'feitos'} no mês</small></div><div class="v"><small>Semana</small>${R(sw.c)}</div><div class="v"><small>Mês</small>${R(sm.c)}</div>${U&&m.user_id!==U.id?`<button class="ghost rm" data-rmm="${esc(m.user_id)}">Excluir da equipe</button>`:''}</div>`}).join('')||'<p class="vz">Ninguém entrou ainda. Mande o código para sua equipe.</p>';
  const rk=MEM.map(m=>({m,s:sumM(agg(m.user_id))})).sort((x,y)=>y.s.c-x.s.c||y.s.n-x.s.n);
- q('rnk').innerHTML=rk.map((o,i)=>`<div class="rk card${i===0&&o.s.c>0?' p1':''}"><div class="ps">${i+1}º</div><div><b>${esc(o.m.nome)||'Sem nome'}</b><small>${o.s.n} ${o.s.n===1?'feito':'feitos'} no mês</small></div><div class="v">${R(o.s.c)}</div></div>`).join('')||'<p class="vz">O ranking aparece quando a equipe entrar.</p>'}
+ q('rnk').innerHTML=rk.map((o,i)=>`<div class="rk card${i===0&&o.s.c>0?' p1':''}"><div class="ps">${i+1}º</div>${AV(o.m)}<div><b>${esc(o.m.nome)||'Sem nome'}</b><small>${o.s.n} ${o.s.n===1?'feito':'feitos'} no mês</small></div><div class="v">${R(o.s.c)}</div></div>`).join('')||'<p class="vz">O ranking aparece quando a equipe entrar.</p>'}
 function setTab(t){if(!DONO())t='met';TAB=t;q('tabs').hidden=!DONO();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
  q('metv').hidden=t!=='met';q('cfgv').hidden=t!=='cfg';q('eqv').hidden=t!=='eq';
@@ -411,10 +424,10 @@ document.addEventListener('click',async e=>{if(e.target.id==='mdl'){closeM();ret
  if(t.dataset.rmm){const m=MEM.find(o=>o.user_id===t.dataset.rmm);if(!m)return;const nm=String(m.nome||'').trim()||'Sem nome';
   ask(`Excluir ${nm} da equipe? Essa pessoa perde o acesso ao painel desta barbearia.`,async()=>{const r=await SB.from('membros').delete().eq('user_id',m.user_id).eq('barbearia_id',B());if(r.error){toast('Não consegui excluir: '+tr(r.error.message));return}MEM=MEM.filter(o=>o!==m);drawEq()},'Excluir colaborador?');return}
  if(t.id==='cpy'){try{await navigator.clipboard.writeText(q('cod').textContent);t.textContent='Copiado!';setTimeout(()=>t.textContent='Copiar',1500)}catch(err){toast('Segure o código para copiar.')}return}
- if(t.id==='rfr'){t.disabled=true;const r=await SB.from('membros').select('user_id,nome,papel').eq('barbearia_id',B());if(!r.error)MEM=r.data;await loadV();t.disabled=false}});
+ if(t.id==='rfr'){t.disabled=true;const r=await SB.from('membros').select('*').eq('barbearia_id',B());if(!r.error)MEM=r.data;await loadV();t.disabled=false}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('mdl').hidden)closeM()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M)loadV()});
-setInterval(async()=>{if(document.hidden||!M||TAB!=='eq'||!DONO())return;const r=await SB.from('membros').select('user_id,nome,papel').eq('barbearia_id',B());if(!r.error)MEM=r.data;loadV()},15000);
+setInterval(async()=>{if(document.hidden||!M||TAB!=='eq'||!DONO())return;const r=await SB.from('membros').select('*').eq('barbearia_id',B());if(!r.error)MEM=r.data;loadV()},15000);
 }
 </script>
 </body></html>
