@@ -114,7 +114,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 <div id="app" hidden>
 <style>
 .bar{display:flex;align-items:center;gap:10px;padding-top:12px}
-.bar>div:not(.av){flex:1}.bar b{display:block;font-size:16px}.bar small{color:var(--mut);font-size:12px}
+.bar>div{flex:1}
+.avb{position:relative;width:48px;height:48px;padding:0;cursor:pointer;color:var(--ink);font-size:18px;overflow:visible}
+.avb::after{content:'+';position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--grad);color:#fff;font:800 14px/20px 'Plus Jakarta Sans',sans-serif;text-align:center;border:2px solid #0a0a0f}
+.avb.tem::after{content:'✎';font-size:11px}.bar b{display:block;font-size:16px}.bar small{color:var(--mut);font-size:12px}
 .tabs{position:sticky;top:0;z-index:20;background:rgba(10,10,15,.75);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);margin-top:10px}
 .tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px}
 .tabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:#d8d8e0;font-weight:700;font-size:14px}
@@ -123,7 +126,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .mn b{flex:1;text-align:center;font-size:17px}
 .mn button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
 </style>
-<div class="wrap bar"><span class="av" id="bav" hidden></span><div><b id="bn"></b><small id="un"></small></div><button class="ghost" data-sair>Sair</button></div>
+<div class="wrap bar"><button type="button" class="av avb" id="bav" aria-label="Colocar ou trocar sua foto"></button><input id="bfo" type="file" accept="image/*" hidden><div><b id="bn"></b><small id="un"></small></div><button class="ghost" data-sair>Sair</button></div>
 <nav class="tabs" id="tabs"><div class="wrap"><button data-tab="met">Metas</button><button data-tab="cfg">Valores</button><button data-tab="eq">Equipe</button></div></nav>
 <div class="wrap mn"><button id="mprev" aria-label="Mês anterior">‹</button><b id="mt"></b><button id="mnext" aria-label="Próximo mês">›</button></div>
 
@@ -321,6 +324,11 @@ const onb=async(fn,args,e)=>{e.preventDefault();const b=e.target.querySelector('
  const r=await SB.rpc(fn,args);b.disabled=false;if(r.error){q('oer').textContent=tr(r.error.message);return}reboot()};
 q('of1').addEventListener('submit',e=>onb('criar_barbearia',{nome_barbearia:q('obn').value,seu_nome:q('on1').value},e));
 let FOTO=null;
+function drawAv(){const f=M&&M.foto,e=q('bav'),ok=!!(f&&/^data:image\//.test(f));e.classList.toggle('tem',ok);e.style.backgroundImage=ok?`url('${f}')`:'';e.textContent=ok?'':(String(M&&M.nome||'?').trim()[0]||'?').toUpperCase()}
+q('bav').addEventListener('click',()=>q('bfo').click());
+q('bfo').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=await shrink(f)}catch{toast('Não consegui abrir essa foto. Tente outra.');return}
+ const r=await SB.rpc('salvar_foto',{f:d});if(r.error){toast('Não consegui salvar a foto: '+tr(r.error.message));return}
+ M.foto=d;const me=MEM.find(o=>U&&o.user_id===U.id);if(me)me.foto=d;drawAv();if(TAB==='eq')drawEq();toast('Foto salva!')});
 const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const z=256,c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=z;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,z,z);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u});
 q('ofo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{FOTO=await shrink(f);const v=q('ofv');v.style.backgroundImage=`url('${FOTO}')`;v.textContent='';v.classList.add('ok');q('oft').textContent='Trocar foto'}catch{toast('Não consegui abrir essa foto. Tente outra.')}});
 q('of2').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;q('oer').textContent='';
@@ -347,7 +355,7 @@ function draw(){
  if(!M||!U)return;
  A=agg(U.id);
  q('bn').textContent=(M.barbearias&&M.barbearias.nome)||'Minha barbearia';
- {const f=M.foto,e=q('bav');e.hidden=!(f&&/^data:image\//.test(f));if(!e.hidden)e.style.backgroundImage=`url('${f}')`}
+ drawAv();
  q('un').textContent=(M.nome||U.email)+(DONO()?' · dono':' · barbeiro');
  q('mt').textContent=MES[MO][0].toUpperCase()+MES[MO].slice(1)+' de '+Y;
  const W=WKS(),w=wof(DAY),[a,b]=W[w],G=GOAL(),{c}=sumW(w),pc=G?Math.min(100,c/G*100):0;
