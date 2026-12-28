@@ -6,7 +6,7 @@
 <div id="dc0"><label for="cb">Código da barbearia</label><input id="cb" autocapitalize="characters" autocomplete="off" maxlength="6"></div>
 <div id="dn"><label for="nm">Seu nome</label><input id="nm" autocomplete="name" maxlength="60"></div>
 <label for="em">Celular com DDD</label><input id="em" type="tel" autocomplete="username" required><label for="pw" id="lp">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
-<p class="e" id="erro" role="alert"></p><button id="ok"></button></form><button class="t" id="esq">Esqueci minha senha</button><button class="t" id="troca"></button></section>
+<p class="e" id="erro" role="alert"></p><button id="ok"></button></form><button class="t" id="esq">Esqueci minha senha</button><button class="t" id="troca"></button><a class="b t" id="cli" href="../">Sou cliente</a></section>
 <section id="cod1" hidden><h1>Quase lá</h1><p class="c">Passe este código ao dono da barbearia para ele liberar sua senha nova:</p><p class="cod" id="cv"></p><p class="c m">Depois que ele liberar, entre com a senha nova. O pedido vale por 2 dias.</p><button id="volta">Voltar para entrar</button></section>
 
 <section id="app" hidden><h1>Carimbar cartão</h1><p class="c m">Aponte a câmera do celular para o código do cliente ou procure pelo nome.</p>
@@ -25,7 +25,7 @@ const mostra=q=>{$('login').hidden=q!='login';$('app').hidden=q!='app';$('cod1')
 // Modos da entrada: in = entrar, rec = pedir senha nova, ped = pedir para entrar com o código, dono = primeiro acesso do dono
 function entrada(m){modo=m;$('erro').textContent='';$('dc0').hidden=m!='ped';$('dn').hidden=m=='in'||m=='rec';$('esq').hidden=m!='in';$('lp').textContent=m=='rec'?'Escolha a senha nova':'Senha';
  $('lt').textContent={in:'Área da equipe',rec:'Criar senha nova',ped:'Entrar na equipe',dono:'Crie seu acesso de dono'}[m];$('ls').textContent={in:'Entre com seu celular e senha.',rec:'O dono libera com um toque.',ped:'Peça o código ao dono da barbearia.',dono:'Escolha uma senha só para este aplicativo.'}[m];
- $('ok').textContent={in:'Entrar',rec:'Pedir senha nova',ped:'Pedir para entrar',dono:'Criar acesso'}[m];$('troca').hidden=m=='dono';$('troca').textContent=m=='in'?'Sou barbeiro e tenho um código':m=='rec'?'Voltar':'Já tenho cadastro';$('pw').autocomplete=m=='in'?'current-password':'new-password';mostra('login')}
+ $('ok').textContent={in:'Entrar',rec:'Pedir senha nova',ped:'Pedir para entrar',dono:'Criar acesso'}[m];$('troca').hidden=m=='dono';$('cli').hidden=m!='in';$('troca').textContent=m=='in'?'Sou barbeiro e tenho um código':m=='rec'?'Voltar':'Já tenho cadastro';$('pw').autocomplete=m=='in'?'current-password':'new-password';mostra('login')}
 $('troca').onclick=()=>entrada(modo=='in'?'ped':'in');$('esq').onclick=()=>entrada('rec');$('volta').onclick=()=>entrada('in');
 async function carrega(){if(!S)return entrada(conv?'dono':'in');let d;try{d=await rpc('fid_equipe',{p_sessao:S})}catch(e){if(!D){mostra('');$('aviso').textContent='Sem conexão. Tentando de novo…';setTimeout(()=>carrega().then(doCodigo),4000)}return}
  if(!d){guarda(null);D=null;if($('dlg').open)$('dlg').close();return entrada('in')}
