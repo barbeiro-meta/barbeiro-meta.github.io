@@ -23,3 +23,4 @@ button:disabled{opacity:.45}.o{background:none;color:var(--ink);border:1.5px sol
 dialog{border:0;border-radius:22px;padding:22px 18px;width:min(430px,calc(100% - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{body *{visibility:hidden}#cartaz,#cartaz *{visibility:visible}#cartaz{position:fixed;inset:0;text-align:center}}
+.mb{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.mb>span{flex:1}.mb b{display:block;overflow-wrap:anywhere}.mb small{color:var(--mut);font-size:13.5px}.mb button{width:auto;min-height:44px;margin:0;padding:6px 16px;font-size:14px}.cod{font-size:34px;font-weight:800;letter-spacing:.14em;text-align:center;margin:8px 0;padding-left:.14em}

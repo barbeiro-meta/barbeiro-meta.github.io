@@ -6,3 +6,5 @@ const TES='<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" 
 function cartao(c,antes){let h='';for(let i=1;i<=c.total;i++)h+=`<i class="${i<=c.carimbos?'y':''} ${i==c.total?'g':''} ${antes!=null&&i>antes&&i<=c.carimbos?'new':''}">${i==c.total?PRE:TES}</i>`;
  const f=c.total-c.carimbos;
  return `<div class="card"><div class="ch"><div><span>Cliente</span><b>${esc(c.nome)}</b></div><div class="n">${c.carimbos}/${c.total}</div></div><div class="st">${h}</div><div class="pr">${f<=0?`<b>Cartão completo!</b> Prêmio: ${esc(c.premio)}`:`${f==1?'Falta <b>1 carimbo</b>':`Faltam <b>${f} carimbos</b>`} para ganhar <b>${esc(c.premio)}</b>`}</div></div>`}
+// Chama uma função do banco
+const rpc=async(n,b)=>{const r=await fetch(URL_BD+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;const t=await r.text();return t?JSON.parse(t):null};

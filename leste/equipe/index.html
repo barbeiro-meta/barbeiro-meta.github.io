@@ -1,23 +1,34 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Equipe · Cartão Leste</title><meta name="theme-color" content="#F5F1EA"><meta name="apple-mobile-web-app-title" content="Leste Equipe"><link rel="icon" href="../icone-cartao-192.png"><link rel="apple-touch-icon" href="../icone-cartao-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap"><link rel="stylesheet" href="../estilo.css"></head><body><main>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap"><link rel="stylesheet" href="../estilo.css?v=2"></head><body><main>
 <img class="logo" src="../logo.png" alt="Leste Barbearia">
-<section id="login" hidden><h1>Área da equipe</h1><p class="c m">Entre com o mesmo e-mail e senha do Painel de Metas.</p><form id="f" class="box"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required><label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required><p class="e" id="erro" role="alert"></p><button id="ok">Entrar</button></form></section>
+<section id="login" hidden><h1 id="lt"></h1><p class="c m" id="ls"></p><form id="f" class="box">
+<div id="dc0"><label for="cb">Código da barbearia</label><input id="cb" autocapitalize="characters" autocomplete="off" maxlength="6"></div>
+<div id="dn"><label for="nm">Seu nome</label><input id="nm" autocomplete="name" maxlength="60"></div>
+<label for="em">Celular com DDD</label><input id="em" type="tel" autocomplete="username" required><label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+<p class="e" id="erro" role="alert"></p><button id="ok"></button></form><button class="t" id="troca"></button></section>
 <section id="app" hidden><h1>Carimbar cartão</h1><p class="c m">Aponte a câmera do celular para o código do cliente ou procure pelo nome.</p>
 <input id="busca" type="search" placeholder="Nome ou celular" aria-label="Procurar cliente"><div class="box"><div id="lista"></div></div>
+<div class="box" id="time" hidden><h2>Equipe</h2><div id="ml"></div><p class="c m" style="margin:18px 0 0">Código da barbearia</p><p class="cod" id="cod"></p><p class="c m" style="margin:0">Passe para o barbeiro. Ele só entra depois que você aprovar.</p><button class="o" id="conv">Copiar convite</button><button class="t" id="nc">Trocar código</button><p class="e" id="te" role="status"></p></div>
 <div class="box" id="cartaz"><h2 class="c">Cartão fidelidade</h2><p class="c m" style="margin:0">Aponte a câmera e faça o seu.</p><div class="qr" id="qr" style="margin:10px auto"></div><p class="c" style="margin:0;font-weight:700;overflow-wrap:anywhere" id="link"></p></div>
 <button class="o" id="copiar">Copiar link para clientes</button>
 <form class="box" id="conf" hidden><h2>Regra do cartão</h2><label for="tot">Carimbos para ganhar</label><input id="tot" type="number" min="2" max="20" inputmode="numeric" required><label for="pre">Prêmio</label><input id="pre" maxlength="60" required><p class="e" id="cm" role="status"></p><button>Salvar regra</button></form>
 <button class="t" id="sair">Sair</button></section><p class="c m" id="aviso" role="status">Abrindo…</p></main>
 <dialog id="dlg"><div id="dc"></div><p class="e" id="de" role="alert"></p><button id="ac"></button><button class="o" id="un">Desfazer último</button><button class="t" id="ns">Cliente esqueceu a senha</button><button class="t" id="ex" hidden>Excluir cliente</button><button class="t" id="fx">Fechar</button></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="../qr.js"></script><script src="../comum.js"></script><script>
-const SB=supabase.createClient(URL_BD,CHAVE);let D=null,atual=null,arma='';
-const LK=location.origin+'/leste/';
+<script src="../qr.js"></script><script src="../comum.js?v=2"></script><script>
+let S=null,D=null,atual=null,arma='',modo='in',conv='';try{S=localStorage.fidEquipe||null}catch(e){}
+const LK=location.origin+'/leste/',SEM='Sem conexão. Tente de novo.';
+const guarda=t=>{S=t;try{t?localStorage.fidEquipe=t:localStorage.removeItem('fidEquipe')}catch(e){}};
 const mostra=q=>{$('login').hidden=q!='login';$('app').hidden=q!='app';$('aviso').hidden=!!q};
-async function carrega(){const{data:{session:s}}=await SB.auth.getSession();if(!s)return mostra('login');
- const{data,error}=await SB.rpc('fid_equipe');if(error){mostra('');$('aviso').textContent='Não consegui carregar. Verifique a internet e abra de novo.';return}
- if(!data){mostra('');$('aviso').textContent='Este login não faz parte da equipe da Leste.';await SB.auth.signOut({scope:'local'});mostra('login');$('erro').textContent='Este login não faz parte da equipe da Leste.';return}
- const primeira=!D;D=data;if(primeira){$('qr').innerHTML=qrSVG(LK);$('link').textContent=LK.replace('https://','');$('conf').hidden=!D.dono;$('tot').value=D.total;$('pre').value=D.premio}
+// Modos da entrada: in = entrar, ped = pedir para entrar com o código, dono = primeiro acesso do dono
+function entrada(m){modo=m;$('erro').textContent='';$('dc0').hidden=m!='ped';$('dn').hidden=m=='in';
+ $('lt').textContent={in:'Área da equipe',ped:'Entrar na equipe',dono:'Crie seu acesso de dono'}[m];$('ls').textContent={in:'Entre com seu celular e senha.',ped:'Peça o código ao dono da barbearia.',dono:'Escolha uma senha só para este aplicativo.'}[m];
+ $('ok').textContent={in:'Entrar',ped:'Pedir para entrar',dono:'Criar acesso'}[m];$('troca').hidden=m=='dono';$('troca').textContent=m=='in'?'Sou barbeiro e tenho um código':'Já tenho cadastro';$('pw').autocomplete=m=='in'?'current-password':'new-password';mostra('login')}
+$('troca').onclick=()=>entrada(modo=='in'?'ped':'in');
+async function carrega(){if(!S)return entrada(conv?'dono':'in');let d;try{d=await rpc('fid_equipe',{p_sessao:S})}catch(e){if(!D){mostra('');$('aviso').textContent='Sem conexão. Tentando de novo…';setTimeout(()=>carrega().then(doCodigo),4000)}return}
+ if(!d){guarda(null);D=null;if($('dlg').open)$('dlg').close();return entrada('in')}
+ const primeira=!D;D=d;if(primeira){$('qr').innerHTML=qrSVG(LK);$('link').textContent=LK.replace('https://','');$('conf').hidden=!D.dono;$('tot').value=D.total;$('pre').value=D.premio}
+ $('time').hidden=!D.codigo;if(D.codigo){$('cod').textContent=D.codigo;const h=D.equipe.map(m=>`<div class="mb"><span><b>${esc(m.nome)}</b><small>${m.papel=='dono'?'Dono':m.aprovado?'Barbeiro':'Quer entrar · '+esc(fone(m.telefone))}</small></span>${m.papel=='dono'?'':(m.aprovado?'':`<button data-ap="${esc(m.id)}">Aprovar</button>`)+`<button class="o" data-rm="${esc(m.id)}">${m.aprovado?'Remover':'Recusar'}</button>`}</div>`).join('');if(h!==carrega.h){$('ml').innerHTML=h;carrega.h=h}}
  lista();mostra('app')}
 const fone=t=>t.replace(/^(..)(.*)(....)$/,'($1) $2-$3'),so=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function lista(){const q=so($('busca').value.trim()),n=q.replace(/\D/g,'');const L=D.clientes.filter(c=>!q||so(c.nome).includes(q)||(n.length>2&&c.telefone.includes(n)));
@@ -25,22 +36,30 @@ function lista(){const q=so($('busca').value.trim()),n=q.replace(/\D/g,'');const
 function abre(id,antes){const c=D.clientes.find(x=>x.id===id);if(!c)return;atual=c;arma='';$('dc').innerHTML=cartao({...c,total:D.total,premio:D.premio},antes);
  $('ac').textContent=c.carimbos>=D.total?'Entregar prêmio':'Carimbar';$('ex').hidden=!D.dono;$('ex').textContent='Excluir cliente';$('ns').textContent='Cliente esqueceu a senha';if(!$('dlg').open)$('dlg').showModal()}
 let ocup=false;async function acao(a,f=false){if(ocup)return;ocup=true;$('de').textContent='';const id=atual.id,antes=atual.carimbos;
- try{const{data,error}=await SB.rpc('fid_acao',{p_cliente:id,p_acao:a,p_forcar:f});if(error)throw 0;
- if(data.repetido){$('de').textContent='Este cliente já ganhou carimbo hoje.';$('ac').textContent='Carimbar mesmo assim';arma='forcar'}
- else if(data.erro)$('de').textContent=data.erro;
- else{await carrega();if(a=='excluir')$('dlg').close();else{abre(id,antes);if(a=='nova_senha')$('de').textContent='Pronto. Peça para ele abrir o link e criar outra senha.'}}
- }catch(e){$('de').textContent='Sem conexão. Tente de novo.'}ocup=false}
+ try{const r=await rpc('fid_acao',{p_sessao:S,p_cliente:id,p_acao:a,p_forcar:f});
+ if(r.repetido){$('de').textContent='Este cliente já ganhou carimbo hoje.';$('ac').textContent='Carimbar mesmo assim';arma='forcar'}
+ else if(r.sair)await carrega();else if(r.erro)$('de').textContent=r.erro;
+ else{await carrega();if(a=='excluir')$('dlg').close();else if(D){abre(id,antes);if(a=='nova_senha')$('de').textContent='Pronto. Peça para ele abrir o link e criar outra senha.'}}
+ }catch(e){$('de').textContent=SEM}ocup=false}
 $('ac').onclick=()=>acao(atual.carimbos>=D.total?'resgatar':'carimbar',arma=='forcar');$('un').onclick=()=>acao('desfazer');
 const dois=(b,t,a)=>b.onclick=()=>{if(arma!=a){arma=a;b.textContent=t}else acao(a)};
 dois($('ns'),'Toque de novo para liberar nova senha','nova_senha');dois($('ex'),'Toque de novo para excluir de vez','excluir');
 $('fx').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('de').textContent='';if(location.hash)history.replaceState(0,'',location.pathname)};
 $('lista').onclick=e=>{const b=e.target.closest('[data-id]');if(b){$('de').textContent='';abre(b.dataset.id)}};$('busca').oninput=lista;
-function doCodigo(){const h=location.hash.slice(1).toUpperCase();if(!h||!D)return;const c=D.clientes.find(x=>x.codigo===h);if(c)abre(c.id);else{$('aviso').hidden=false;$('aviso').textContent='Cartão não encontrado.'}}
-addEventListener('hashchange',async()=>{if(D){await carrega();doCodigo()}});
-$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText(LK);$('copiar').textContent='Link copiado'}catch(e){$('copiar').textContent=LK}};
-$('conf').onsubmit=async e=>{e.preventDefault();const{data,error}=await SB.rpc('fid_salvar',{p_total:+$('tot').value,p_premio:$('pre').value});$('cm').textContent=error?'Sem conexão. Tente de novo.':data.erro||'Regra salva.';if(!error&&!data.erro)carrega()};
-$('f').onsubmit=async e=>{e.preventDefault();$('erro').textContent='';$('ok').disabled=true;const{error}=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('ok').disabled=false;if(error){$('erro').textContent=/invalid/i.test(error.message)?'E-mail ou senha não conferem.':'Não consegui entrar. Tente de novo.';return}$('pw').value='';await carrega();doCodigo()};
-$('sair').onclick=async()=>{await SB.auth.signOut({scope:'local'});D=null;mostra('login')};
-setInterval(()=>{if(D&&!document.hidden&&!$('dlg').open)carrega()},20000);
-carrega().then(doCodigo);
+async function dono(a,x={}){$('te').textContent='';try{const r=await rpc('fid_dono',{p_sessao:S,p_acao:a,...x});if(r.erro)$('te').textContent=r.erro;await carrega()}catch(e){$('te').textContent=SEM}}
+$('ml').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ap)return dono('aprovar',{p_membro:b.dataset.ap});if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar'}else dono('remover',{p_membro:b.dataset.rm})};
+$('nc').onclick=async()=>{const b=$('nc');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo: o código atual para de valer'}else{delete b.dataset.ok;b.textContent='Trocar código';await dono('novo_codigo')}};
+const copia=async(b,t,ok)=>{try{await navigator.clipboard.writeText(t);b.textContent=ok}catch(e){b.textContent='Não consegui copiar'}};
+$('conv').onclick=()=>copia($('conv'),`Entre na equipe do cartão fidelidade da ${D.nome}: ${LK}equipe/ Toque em "Sou barbeiro e tenho um código" e use o código ${D.codigo}`,'Convite copiado');
+$('copiar').onclick=()=>copia($('copiar'),LK,'Link copiado');
+function doCodigo(){const h=location.hash.slice(1).toUpperCase();if(!h||!D||conv)return;const c=D.clientes.find(x=>x.codigo===h);if(c)abre(c.id);else{$('aviso').hidden=false;$('aviso').textContent='Cartão não encontrado.'}}
+function lerConvite(){const m=location.hash.match(/^#dono-([0-9a-f]{32})$/);if(m){conv=m[1];history.replaceState(0,'',location.pathname);return true}}
+addEventListener('hashchange',async()=>{if(lerConvite())return entrada('dono');if(D){await carrega();doCodigo()}});
+$('conf').onsubmit=async e=>{e.preventDefault();try{const r=await rpc('fid_dono',{p_sessao:S,p_acao:'regra',p_total:+$('tot').value,p_premio:$('pre').value});$('cm').textContent=r.erro||'Regra salva.';if(!r.erro)carrega()}catch(x){$('cm').textContent=SEM}};
+$('f').onsubmit=async e=>{e.preventDefault();$('erro').textContent='';$('ok').disabled=true;const t=$('em').value,s=$('pw').value,n=$('nm').value;
+ try{const r=modo=='in'?await rpc('fid_login',{p_telefone:t,p_senha:s}):modo=='ped'?await rpc('fid_pedir',{p_codigo:$('cb').value,p_nome:n,p_telefone:t,p_senha:s}):await rpc('fid_aceitar',{p_convite:conv,p_nome:n,p_telefone:t,p_senha:s});
+ if(r.sessao){guarda(r.sessao);conv='';$('f').reset();await carrega();doCodigo()}else if(r.ok){$('pw').value='';entrada('in');$('ls').textContent='Pedido enviado! Quando o dono aprovar, entre com seu celular e senha.'}else $('erro').textContent=r.erro}catch(x){$('erro').textContent=SEM}$('ok').disabled=false};
+$('sair').onclick=async()=>{try{await rpc('fid_sair',{p_sessao:S})}catch(e){}guarda(null);D=null;entrada('in')};
+setInterval(()=>{if(D&&!document.hidden&&!$('dlg').open&&!document.querySelector('[data-ok]'))carrega()},15000);
+if(lerConvite())entrada('dono');else carrega().then(doCodigo);
 </script></body></html>
