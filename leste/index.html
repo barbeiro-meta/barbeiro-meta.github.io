@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartão fidelidade · Leste Barbearia</title><meta name="description" content="Junte carimbos a cada corte e ganhe seu prêmio na Leste Barbearia.">
+<meta property="og:title" content="Cartão fidelidade · Leste Barbearia"><meta property="og:description" content="Junte carimbos a cada corte e ganhe seu prêmio."><meta property="og:image" content="https://barbeiro-meta.github.io/leste/logo.png">
+<meta name="theme-color" content="#F5F1EA"><meta name="apple-mobile-web-app-title" content="Leste"><link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap"><link rel="stylesheet" href="estilo.css"></head><body><main>
+<img class="logo" src="logo.png" alt="Leste Barbearia">
+<section id="entrar" hidden><h1>Seu cartão fidelidade</h1><p class="c m" id="regra"></p>
+<form id="f" class="box"><label for="tel">Celular com DDD</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" required>
+<label for="pin">Senha de 4 números</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required><p class="m" style="margin:6px 0 0">Primeira vez? Crie uma senha agora.</p>
+<div id="dn" hidden><label for="nome">Seu nome</label><input id="nome" autocomplete="name" maxlength="60"></div>
+<p class="e" id="erro" role="alert"></p><button id="ok">Abrir meu cartão</button>
+<p class="m" style="margin:14px 0 0">Seu nome e celular ficam guardados pela Leste Barbearia só para o cartão fidelidade. Você pode excluir quando quiser.</p></form></section>
+<section id="meu" hidden><div id="cartao" aria-live="polite"></div><div class="qr" id="qr"></div><p class="c">Mostre este código ao barbeiro depois do corte.</p><p class="c m" id="res"></p>
+<button class="t" id="sair">Sair deste celular</button><button class="t" id="exc">Excluir meu cartão</button></section>
+<p class="c m" id="aviso" role="status">Abrindo…</p></main>
+<dialog id="dlg"><h2>Excluir seu cartão?</h2><p>Você perde os carimbos e seus dados são apagados. Não dá para desfazer.</p><button id="sim">Excluir cartão</button><button class="o" id="nao">Cancelar</button></dialog>
+<script src="qr.js"></script><script src="comum.js"></script><script>
+let tk=null,ant=null,cod='';try{tk=localStorage.fidLeste||null}catch(e){}
+const rpc=async(n,b)=>{const r=await fetch(URL_BD+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;const t=await r.text();return t?JSON.parse(t):null};
+const guarda=t=>{tk=t;try{t?localStorage.fidLeste=t:localStorage.removeItem('fidLeste')}catch(e){}};
+const ver=q=>{$('entrar').hidden=q!='entrar';$('meu').hidden=q!='meu';$('aviso').hidden=true};
+async function abrir(){try{if(tk){const c=await rpc('fid_cartao',{p_token:tk});if(c)return mostra(c);guarda(null)}
+ const p=await rpc('fid_publico',{p_slug:'leste'});$('regra').textContent=`Junte ${p.total} carimbos e ganhe ${p.premio}.`;ver('entrar')}
+ catch(e){$('aviso').hidden=false;$('aviso').textContent='Sem conexão. Tentando de novo…';setTimeout(abrir,4000)}}
+function mostra(c){const k=JSON.stringify(c);if(k!==mostra.k){$('cartao').innerHTML=cartao(c,ant);mostra.k=k;ant=c.carimbos}
+ if(c.codigo!==cod){cod=c.codigo;$('qr').innerHTML=qrSVG(location.origin+'/leste/equipe/#'+cod)}
+ $('res').textContent=c.resgates?`Prêmios já ganhos: ${c.resgates}`:'';ver('meu')}
+setInterval(async()=>{if(!tk||document.hidden||$('meu').hidden)return;try{const c=await rpc('fid_cartao',{p_token:tk});if(c)mostra(c);else{guarda(null);abrir()}}catch(e){}},5000);
+$('f').onsubmit=async e=>{e.preventDefault();$('erro').textContent='';$('ok').disabled=true;
+ try{const r=await rpc('fid_entrar',{p_slug:'leste',p_telefone:$('tel').value,p_pin:$('pin').value,p_nome:$('nome').value||null});
+ if(r.token){guarda(r.token);$('f').reset();$('dn').hidden=true;await abrir()}
+ else if(r.novo){const ja=!$('dn').hidden;$('dn').hidden=false;$('nome').focus();$('ok').textContent='Criar meu cartão';if(ja)$('erro').textContent='Escreva seu nome.'}
+ else $('erro').textContent=r.erro}catch(x){$('erro').textContent='Sem conexão. Tente de novo.'}$('ok').disabled=false};
+const zera=()=>{guarda(null);ant=null;cod='';mostra.k='';abrir()};
+$('sair').onclick=zera;$('exc').onclick=()=>$('dlg').showModal();$('nao').onclick=()=>$('dlg').close();
+$('sim').onclick=async()=>{try{await rpc('fid_excluir_meu',{p_token:tk});$('dlg').close();zera()}catch(e){$('dlg').querySelector('p').textContent='Sem conexão. Tente de novo.'}};
+abrir();
+</script></body></html>
