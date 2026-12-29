@@ -24,10 +24,12 @@ function confete(pai=document.body){tocaConfete();const v=document.createElement
    x.save();x.translate(p.x,p.y);x.rotate(p.g);x.scale(1,calmo?1:Math.cos(p.b));x.fillStyle=p.c;if(p.r){x.beginPath();x.arc(0,0,p.w/2,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
   requestAnimationFrame(q)};requestAnimationFrame(q)}
 // Som dos confetes: o celular só libera áudio depois do primeiro toque na tela
-let som=null,somBuf=null;const somURL=new URL('confete.mp3',document.currentScript.src).href;
-const liberaSom=()=>{try{if(!som){som=new(window.AudioContext||window.webkitAudioContext)();fetch(somURL).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>som.decodeAudioData(b,d=>somBuf=d,()=>{})).catch(()=>{})}if(som.state!='running')som.resume().catch(()=>{})}catch(e){}};
+let som=null,somBuf=null,devendo=0;const somURL=new URL('confete.mp3',document.currentScript.src).href;
+const liberaSom=()=>{try{if(!som){som=new(window.AudioContext||window.webkitAudioContext)();fetch(somURL).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>som.decodeAudioData(b,d=>{somBuf=d;if(Date.now()<devendo)tocaConfete()},()=>{})).catch(()=>{})}if(som.state!='running')som.resume().then(()=>{if(Date.now()<devendo)tocaConfete()}).catch(()=>{})}catch(e){}};
 ['touchend','click'].forEach(t=>addEventListener(t,liberaSom,{capture:true,passive:true}));
-function tocaConfete(){if(!som||!somBuf||som.state!='running')return;
+function tocaConfete(){if(!som||!somBuf||som.state!='running'){if(Date.now()>devendo)devendo=Date.now()+4500;return} // sem toque ainda: toca se a pessoa tocar na tela durante os confetes
+ devendo=0;try{if(navigator.audioSession){navigator.audioSession.type='playback';setTimeout(()=>navigator.audioSession.type='auto',3000)}}catch(e){} // iPhone no silencioso
+
  // Um estouro para cada explosão na tela: [segundo, volume, velocidade]
  const L=matchMedia('(prefers-reduced-motion:reduce)').matches?[[0,.9,1]]:[[0,.9,1],[.25,.6,.88],[.8,.45,1.12],[1.1,.5,.95]];
  for(const [t,v,r] of L){const n=som.createBufferSource(),g=som.createGain();n.buffer=somBuf;n.playbackRate.value=r;g.gain.value=v;n.connect(g);g.connect(som.destination);n.start(som.currentTime+t)}
