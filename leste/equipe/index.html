@@ -17,7 +17,7 @@
 <form class="box" id="conf" hidden><h2>Regra do cartão</h2><label for="tot">Carimbos para ganhar</label><input id="tot" type="number" min="2" max="20" inputmode="numeric" required><label for="pre">Prêmio</label><input id="pre" maxlength="60" required><p class="e" id="cm" role="status"></p><button>Salvar regra</button></form>
 <button class="t" id="sair">Sair</button></section><p class="c m" id="aviso" role="status">Abrindo…</p></main>
 <dialog id="dlg"><div id="dc"></div><p class="e" id="de" role="alert"></p><button id="ac"></button><button class="o" id="un">Desfazer último</button><button class="t" id="ex" hidden>Excluir cliente</button><button class="t" id="fx">Fechar</button></dialog>
-<script src="../qr.js"></script><script src="../comum.js?v=5"></script><script>
+<script src="../qr.js"></script><script src="../comum.js?v=6"></script><script>
 let S=null,D=null,atual=null,arma='',modo='in',conv='';try{S=localStorage.fidEquipe||null}catch(e){}
 const LK=location.origin+'/leste/',SEM='Sem conexão. Tente de novo.';
 const guarda=t=>{S=t;try{t?localStorage.fidEquipe=t:localStorage.removeItem('fidEquipe')}catch(e){}};

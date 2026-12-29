@@ -17,7 +17,7 @@
 <button class="t" id="sair">Sair deste celular</button><button class="t" id="exc">Excluir meu cartão</button><a class="b t" href="equipe/">Dono/Barbeiro</a></section>
 <p class="c m" id="aviso" role="status">Abrindo…</p></main>
 <dialog id="dlg"><h2>Excluir seu cartão?</h2><p>Você perde os carimbos e seus dados são apagados. Não dá para desfazer.</p><button id="sim">Excluir cartão</button><button class="o" id="nao">Cancelar</button></dialog>
-<script src="qr.js"></script><script src="comum.js?v=5"></script><script>
+<script src="qr.js"></script><script src="comum.js?v=6"></script><script>
 let tk=null,ant=null,cod='';try{tk=localStorage.fidLeste||null}catch(e){}
 const guarda=t=>{tk=t;try{t?localStorage.fidLeste=t:localStorage.removeItem('fidLeste')}catch(e){}};
 const ver=q=>{$('inicio').hidden=q!='inicio';$('entrar').hidden=q!='entrar';$('meu').hidden=q!='meu';$('cod1').hidden=q!='cod1';$('aviso').hidden=true};
@@ -35,7 +35,7 @@ function mostra(c){const k=JSON.stringify(c);if(k!==mostra.k){$('cartao').innerH
 const atualiza=async()=>{if(!tk||document.hidden||$('meu').hidden)return;try{const c=await rpc('fid_cartao',{p_token:tk});if(c)mostra(c);else{guarda(null);abrir()}}catch(e){}};
 setInterval(atualiza,2500);
 // Página que ficou aberta se atualiza sozinha quando sai versão nova
-const VERSAO='6',novidade=async()=>{if(document.hidden||$('meu').hidden)return;try{const r=await fetch('versao.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(/^\d+$/.test(v)&&+v>+VERSAO&&location.search!=='?v='+v)location.replace('?v='+v)}catch(e){}};
+const VERSAO='7',novidade=async()=>{if(document.hidden||$('meu').hidden)return;try{const r=await fetch('versao.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(/^\d+$/.test(v)&&+v>+VERSAO&&location.search!=='?v='+v)location.replace('?v='+v)}catch(e){}};
 setInterval(novidade,60000);document.addEventListener('visibilitychange',()=>{atualiza();novidade()});
 // Modos da entrada: in = entrar, cad = criar cartão, rec = pedir senha nova
 let modo='in';const entrada=m=>{modo=m;const c=m=='cad',r=m=='rec';$('erro').textContent='';$('dn').hidden=!c;$('pin').value='';$('tit').textContent=c?'Criar meu cartão':r?'Criar senha nova':'Seu cartão fidelidade';$('regra').hidden=r;$('pv').hidden=m!='in';$('lp').textContent=c?'Crie uma senha de 4 números':r?'Escolha a senha nova de 4 números':'Senha de 4 números';$('ok').textContent=c?'Criar meu cartão':r?'Pedir senha nova':'Abrir meu cartão';$('nova').hidden=r;$('nova').textContent=c?'Já tenho cartão':'Primeira vez? Criar meu cartão';$('esq').hidden=c;$('vt').hidden=r;$('esq').textContent=r?'Voltar':'Esqueci minha senha'};

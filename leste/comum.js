@@ -27,4 +27,8 @@ function confete(pai=document.body){tocaConfete();const v=document.createElement
 let som=null,somBuf=null;const somURL=new URL('confete.mp3',document.currentScript.src).href;
 const liberaSom=()=>{try{if(!som){som=new(window.AudioContext||window.webkitAudioContext)();fetch(somURL).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>som.decodeAudioData(b,d=>somBuf=d,()=>{})).catch(()=>{})}if(som.state!='running')som.resume().catch(()=>{})}catch(e){}};
 ['touchend','click'].forEach(t=>addEventListener(t,liberaSom,{capture:true,passive:true}));
-function tocaConfete(){if(!som||!somBuf||som.state!='running')return;const n=som.createBufferSource();n.buffer=somBuf;n.connect(som.destination);n.start();tocaConfete.vezes=(tocaConfete.vezes||0)+1}
+function tocaConfete(){if(!som||!somBuf||som.state!='running')return;
+ // Um estouro para cada explosão na tela: [segundo, volume, velocidade]
+ const L=matchMedia('(prefers-reduced-motion:reduce)').matches?[[0,.9,1]]:[[0,.9,1],[.25,.6,.88],[.8,.45,1.12],[1.1,.5,.95]];
+ for(const [t,v,r] of L){const n=som.createBufferSource(),g=som.createGain();n.buffer=somBuf;n.playbackRate.value=r;g.gain.value=v;n.connect(g);g.connect(som.destination);n.start(som.currentTime+t)}
+ tocaConfete.vezes=(tocaConfete.vezes||0)+1}
