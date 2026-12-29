@@ -8,3 +8,18 @@ function cartao(c,antes){let h='';for(let i=1;i<=c.total;i++)h+=`<i class="${i<=
  return `<div class="card"><div class="ch"><div><span>Cliente</span><b>${esc(c.nome)}</b></div><div class="n">${c.carimbos}/${c.total}</div></div><div class="st">${h}</div><div class="pr">${f<=0?`<b>Cartão completo!</b> Prêmio: ${esc(c.premio)}`:`${f==1?'Falta <b>1 carimbo</b>':`Faltam <b>${f} carimbos</b>`} para ganhar <b>${esc(c.premio)}</b>`}</div></div>`}
 // Chama uma função do banco
 const rpc=async(n,b)=>{const r=await fetch(URL_BD+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;const t=await r.text();return t?JSON.parse(t):null};
+
+// Confetes coloridos estourando na tela quando o cartão completa ("pai" = janela aberta, para ficar na frente dela)
+function confete(pai=document.body){const v=document.createElement('canvas'),x=v.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+ v.className='confete';v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;left:0;top:0;width:100vw;height:'+H+'px;pointer-events:none;z-index:99';v.width=W*d;v.height=H*d;x.scale(d,d);pai.append(v);
+ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,cor=['#FF3B5C','#FFC107','#22C55E','#2D8CFF','#A855F7','#FF7A00','#FF5FC4','#12D6C5'],P=[],R=(a,b)=>a+Math.random()*(b-a);
+ const estoura=(px,py,n,a0,a1,f,t)=>{for(let i=0;i<n;i++){const a=R(a0,a1),s=R(.35,1)*f;P.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t,w:R(7,12),h:R(5,16),g:R(0,6),vg:R(-9,9),b:R(0,6),c:cor[i%8],r:i%4==0})}};
+ const F=Math.sqrt(H)*46;
+ if(calmo)for(let i=0;i<90;i++)P.push({x:R(0,W),y:R(0,H*.75),vx:0,vy:0,t:0,w:R(7,12),h:R(5,16),g:R(0,6),vg:0,b:1.5,c:cor[i%8],r:i%4==0});
+ else{estoura(W/2,H*.35,90,0,6.283,F*.6,0);estoura(0,H*.8,60,-1.45,-.75,F*1.25,.25);estoura(W,H*.8,60,-2.4,-1.7,F*1.25,.25);estoura(W*.25,H*.25,45,0,6.283,F*.5,.8);estoura(W*.75,H*.25,45,0,6.283,F*.5,1.1)}
+ const fim=calmo?2.5:4.8;let ini=0,ult=0;
+ const q=ms=>{if(!ini)ini=ult=ms;const T=(ms-ini)/1000,dt=Math.min((ms-ult)/1000,.04);ult=ms;x.clearRect(0,0,W,H);
+  if(T>fim||!v.isConnected)return v.remove();x.globalAlpha=Math.min(1,(fim-T)/.9);
+  for(const p of P){if(T<p.t)continue;if(!calmo){const k=Math.exp(-2.1*dt);p.vx*=k;p.vy=p.vy*k+620*dt;p.x+=(p.vx+Math.sin(T*3+p.b)*22)*dt;p.y+=p.vy*dt;p.g+=p.vg*dt;p.b+=7*dt}
+   x.save();x.translate(p.x,p.y);x.rotate(p.g);x.scale(1,calmo?1:Math.cos(p.b));x.fillStyle=p.c;if(p.r){x.beginPath();x.arc(0,0,p.w/2,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+  requestAnimationFrame(q)};requestAnimationFrame(q)}

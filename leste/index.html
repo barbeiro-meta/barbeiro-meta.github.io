@@ -17,14 +17,18 @@
 <button class="t" id="sair">Sair deste celular</button><button class="t" id="exc">Excluir meu cartão</button><a class="b t" href="equipe/">Dono/Barbeiro</a></section>
 <p class="c m" id="aviso" role="status">Abrindo…</p></main>
 <dialog id="dlg"><h2>Excluir seu cartão?</h2><p>Você perde os carimbos e seus dados são apagados. Não dá para desfazer.</p><button id="sim">Excluir cartão</button><button class="o" id="nao">Cancelar</button></dialog>
-<script src="qr.js"></script><script src="comum.js?v=3"></script><script>
+<script src="qr.js"></script><script src="comum.js?v=4"></script><script>
 let tk=null,ant=null,cod='';try{tk=localStorage.fidLeste||null}catch(e){}
 const guarda=t=>{tk=t;try{t?localStorage.fidLeste=t:localStorage.removeItem('fidLeste')}catch(e){}};
 const ver=q=>{$('inicio').hidden=q!='inicio';$('entrar').hidden=q!='entrar';$('meu').hidden=q!='meu';$('cod1').hidden=q!='cod1';$('aviso').hidden=true};
 async function abrir(){try{if(tk){const c=await rpc('fid_cartao',{p_token:tk});if(c)return mostra(c);guarda(null)}
  const p=await rpc('fid_publico',{p_slug:'leste'});$('regra').textContent=`Junte ${p.total} carimbos e ganhe ${p.premio}.`;ver('inicio')}
  catch(e){$('aviso').hidden=false;$('aviso').textContent='Sem conexão. Tentando de novo…';setTimeout(abrir,4000)}}
-function mostra(c){const k=JSON.stringify(c);if(k!==mostra.k){$('cartao').innerHTML=cartao(c,ant);mostra.k=k;ant=c.carimbos}
+// Confete uma vez por cartão completo, mesmo se o app estava fechado na hora do carimbo
+let festa=null;try{festa=localStorage.fidFesta||null}catch(e){}
+const marca=v=>{festa=v;try{v?localStorage.fidFesta=v:localStorage.removeItem('fidFesta')}catch(e){}};
+function festeja(c){if(c.carimbos<c.total)return marca(null);const v='r'+(c.resgates||0);if(festa!==v){marca(v);scrollTo(0,0);confete()}}
+function mostra(c){const k=JSON.stringify(c);if(k!==mostra.k){$('cartao').innerHTML=cartao(c,ant);mostra.k=k;ant=c.carimbos;festeja(c)}
  if(c.codigo!==cod){cod=c.codigo;$('qr').innerHTML=qrSVG(location.origin+'/leste/equipe/#'+cod)}
  $('res').textContent=c.resgates?`Prêmios já ganhos: ${c.resgates}`:'';ver('meu')}
 setInterval(async()=>{if(!tk||document.hidden||$('meu').hidden)return;try{const c=await rpc('fid_cartao',{p_token:tk});if(c)mostra(c);else{guarda(null);abrir()}}catch(e){}},5000);
@@ -38,7 +42,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('erro').textContent='';$('ok').di
  if(r.token){guarda(r.token);$('f').reset();entrada('in');await abrir()}
  else if(r.novo){const ja=!$('dn').hidden,s=$('pin').value;if(!ja){entrada('cad');$('pin').value=s}$('nome').focus();$('erro').textContent=ja?'Escreva seu nome.':'Este celular ainda não tem cartão. Escreva seu nome para criar.'}
  else $('erro').textContent=r.erro}catch(x){$('erro').textContent='Sem conexão. Tente de novo.'}$('ok').disabled=false};
-const zera=()=>{guarda(null);ant=null;cod='';mostra.k='';abrir()};
+const zera=()=>{guarda(null);marca(null);ant=null;cod='';mostra.k='';abrir()};
 $('sair').onclick=zera;$('exc').onclick=()=>$('dlg').showModal();$('nao').onclick=()=>$('dlg').close();
 $('sim').onclick=async()=>{try{await rpc('fid_excluir_meu',{p_token:tk});$('dlg').close();zera()}catch(e){$('dlg').querySelector('p').textContent='Sem conexão. Tente de novo.'}};
 abrir();

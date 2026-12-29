@@ -17,7 +17,7 @@
 <form class="box" id="conf" hidden><h2>Regra do cartão</h2><label for="tot">Carimbos para ganhar</label><input id="tot" type="number" min="2" max="20" inputmode="numeric" required><label for="pre">Prêmio</label><input id="pre" maxlength="60" required><p class="e" id="cm" role="status"></p><button>Salvar regra</button></form>
 <button class="t" id="sair">Sair</button></section><p class="c m" id="aviso" role="status">Abrindo…</p></main>
 <dialog id="dlg"><div id="dc"></div><p class="e" id="de" role="alert"></p><button id="ac"></button><button class="o" id="un">Desfazer último</button><button class="t" id="ex" hidden>Excluir cliente</button><button class="t" id="fx">Fechar</button></dialog>
-<script src="../qr.js"></script><script src="../comum.js?v=3"></script><script>
+<script src="../qr.js"></script><script src="../comum.js?v=4"></script><script>
 let S=null,D=null,atual=null,arma='',modo='in',conv='';try{S=localStorage.fidEquipe||null}catch(e){}
 const LK=location.origin+'/leste/',SEM='Sem conexão. Tente de novo.';
 const guarda=t=>{S=t;try{t?localStorage.fidEquipe=t:localStorage.removeItem('fidEquipe')}catch(e){}};
@@ -38,7 +38,7 @@ const fone=t=>t.replace(/^(..)(.*)(....)$/,'($1) $2-$3'),so=s=>s.normalize('NFD'
 function lista(){const q=so($('busca').value.trim()),n=q.replace(/\D/g,'');const L=D.clientes.filter(c=>!q||so(c.nome).includes(q)||(n.length>2&&c.telefone.includes(n)));
  $('lista').innerHTML=L.slice(0,60).map(c=>`<button class="row" data-id="${esc(c.id)}"><span><b>${esc(c.nome)}</b><small>${esc(fone(c.telefone))}</small></span><span class="n ${c.carimbos>=D.total?'f':''}">${c.carimbos>=D.total?'Prêmio!':c.carimbos+'/'+D.total}</span></button>`).join('')||`<p class="c m" style="margin:8px 0">${q?'Ninguém encontrado.':'Nenhum cliente ainda. Mande o link para o primeiro.'}</p>`}
 function abre(id,antes){const c=D.clientes.find(x=>x.id===id);if(!c)return;atual=c;arma='';$('dc').innerHTML=cartao({...c,total:D.total,premio:D.premio},antes);
- $('ac').textContent=c.carimbos>=D.total?'Entregar prêmio':'Carimbar';$('ex').hidden=!D.dono;$('ex').textContent='Excluir cliente';if(!$('dlg').open)$('dlg').showModal()}
+ $('ac').textContent=c.carimbos>=D.total?'Entregar prêmio':'Carimbar';$('ex').hidden=!D.dono;$('ex').textContent='Excluir cliente';if(!$('dlg').open)$('dlg').showModal();if(antes!=null&&antes<D.total&&c.carimbos>=D.total)confete($('dlg'))}
 let ocup=false;async function acao(a,f=false){if(ocup)return;ocup=true;$('de').textContent='';const id=atual.id,antes=atual.carimbos;
  try{const r=await rpc('fid_acao',{p_sessao:S,p_cliente:id,p_acao:a,p_forcar:f});
  if(r.repetido){$('de').textContent='Este cliente já ganhou carimbo hoje.';$('ac').textContent='Carimbar mesmo assim';arma='forcar'}
