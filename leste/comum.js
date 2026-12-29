@@ -32,3 +32,16 @@ function tocaConfete(){if(!som||!somBuf||som.state!='running'){if(Date.now()>dev
 
  const n=som.createBufferSource();n.buffer=somBuf;n.connect(som.destination);n.start(); // um estouro só
  tocaConfete.vezes=(tocaConfete.vezes||0)+1}
+
+// Foto da barbearia escolhida pelo dono; sem ela, fica a logo original. A última fica guardada no celular para abrir rápido
+const imgLogo=document.querySelector('.logo'),LOGO0=imgLogo.src;
+imgLogo.addEventListener('load',()=>{const p=imgLogo.naturalWidth/imgLogo.naturalHeight;imgLogo.classList.toggle('redonda',imgLogo.src!==LOGO0&&p>.8&&p<1.25)});
+function poeLogo(l){const s=l||LOGO0;if(imgLogo.src!==s){imgLogo.src=s;imgLogo.alt=l?'Foto da barbearia':'Leste Barbearia'}try{l?localStorage.fidLogo=l:localStorage.removeItem('fidLogo')}catch(e){}}
+try{if(localStorage.fidLogo)poeLogo(localStorage.fidLogo)}catch(e){}
+const carregaLogo=async b=>{try{const l=await rpc('fid_logo',b);poeLogo(l);return l}catch(e){return null}};
+// Diminui a foto antes de enviar
+async function reduzFoto(f){const u=URL.createObjectURL(f),i=new Image();try{i.src=u;await i.decode();
+ for(const m of[480,360,240]){const k=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
+  x.drawImage(i,0,0,c.width,c.height);if(/png|webp|svg/.test(f.type)){const p=c.toDataURL('image/png');if(p.length<390000)return p}
+  x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);const j=c.toDataURL('image/jpeg',.86);if(j.length<390000)return j}
+ throw 0}finally{URL.revokeObjectURL(u)}}

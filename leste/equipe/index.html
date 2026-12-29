@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Equipe · Cartão Leste</title><meta name="theme-color" content="#F5F1EA"><meta name="apple-mobile-web-app-title" content="Leste Equipe"><link rel="icon" href="../icone-cartao-192.png"><link rel="apple-touch-icon" href="../icone-cartao-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap"><link rel="stylesheet" href="../estilo.css?v=3"></head><body><main>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap"><link rel="stylesheet" href="../estilo.css?v=4"></head><body><main>
 <img class="logo" src="../logo.png" alt="Leste Barbearia">
+<div id="foto" hidden><button class="o" id="fb">Trocar foto da barbearia</button><input id="ff" type="file" accept="image/*" hidden><button class="t" id="fo" hidden>Voltar para a logo original</button><p class="e c" id="fe" role="status"></p></div>
 <section id="login" hidden><h1 id="lt"></h1><p class="c m" id="ls"></p><form id="f" class="box">
 <div id="dc0"><label for="cb">Código da barbearia</label><input id="cb" autocapitalize="characters" autocomplete="off" maxlength="6"></div>
 <div id="dn"><label for="nm">Seu nome</label><input id="nm" autocomplete="name" maxlength="60"></div>
@@ -17,11 +18,11 @@
 <form class="box" id="conf" hidden><h2>Regra do cartão</h2><label for="tot">Carimbos para ganhar</label><input id="tot" type="number" min="2" max="20" inputmode="numeric" required><label for="pre">Prêmio</label><input id="pre" maxlength="60" required><p class="e" id="cm" role="status"></p><button>Salvar regra</button></form>
 <button class="t" id="sair">Sair</button></section><p class="c m" id="aviso" role="status">Abrindo…</p></main>
 <dialog id="dlg"><div id="dc"></div><p class="e" id="de" role="alert"></p><button id="ac"></button><button class="o" id="un">Desfazer último</button><button class="t" id="ex" hidden>Excluir cliente</button><button class="t" id="fx">Fechar</button></dialog>
-<script src="../qr.js"></script><script src="../comum.js?v=8"></script><script>
+<script src="../qr.js"></script><script src="../comum.js?v=9"></script><script>
 let S=null,D=null,atual=null,arma='',modo='in',conv='';try{S=localStorage.fidEquipe||null}catch(e){}
 const LK=location.origin+'/leste/',SEM='Sem conexão. Tente de novo.';
 const guarda=t=>{S=t;try{t?localStorage.fidEquipe=t:localStorage.removeItem('fidEquipe')}catch(e){}};
-const mostra=q=>{$('login').hidden=q!='login';$('app').hidden=q!='app';$('cod1').hidden=q!='cod1';$('aviso').hidden=!!q};
+const mostra=q=>{$('login').hidden=q!='login';$('app').hidden=q!='app';$('cod1').hidden=q!='cod1';$('aviso').hidden=!!q;$('foto').hidden=q!='app'||!D||!D.dono};
 // Modos da entrada: in = entrar, rec = pedir senha nova, ped = pedir para entrar com o código, dono = primeiro acesso do dono
 function entrada(m){modo=m;$('erro').textContent='';$('dc0').hidden=m!='ped';$('dn').hidden=m=='in'||m=='rec';$('esq').hidden=m!='in';$('lp').textContent=m=='rec'?'Escolha a senha nova':'Senha';
  $('lt').textContent={in:'Dono/Barbeiro',rec:'Criar senha nova',ped:'Cadastro de barbeiro',dono:'Crie seu acesso de dono'}[m];$('ls').textContent={in:'Entre com seu celular e senha.',rec:'O dono libera com um toque.',ped:'Peça o código ao dono. Se você é o dono, use o link de convite que recebeu.',dono:'Escolha uma senha só para este aplicativo.'}[m];
@@ -29,7 +30,7 @@ function entrada(m){modo=m;$('erro').textContent='';$('dc0').hidden=m!='ped';$('
 $('troca').onclick=()=>entrada(modo=='in'?'ped':'in');$('esq').onclick=()=>entrada('rec');$('volta').onclick=()=>entrada('in');
 async function carrega(){if(!S)return entrada(conv?'dono':'in');let d;try{d=await rpc('fid_equipe',{p_sessao:S})}catch(e){if(!D){mostra('');$('aviso').textContent='Sem conexão. Tentando de novo…';setTimeout(()=>carrega().then(doCodigo),4000)}return}
  if(!d){guarda(null);D=null;if($('dlg').open)$('dlg').close();return entrada('in')}
- const primeira=!D;D=d;if(primeira){$('qr').innerHTML=qrSVG(LK);$('link').textContent=LK.replace('https://','');$('conf').hidden=!D.dono;$('tot').value=D.total;$('pre').value=D.premio}
+ const primeira=!D;D=d;if(primeira){carregaLogo({p_sessao:S}).then(l=>$('fo').hidden=!l);$('qr').innerHTML=qrSVG(LK);$('link').textContent=LK.replace('https://','');$('conf').hidden=!D.dono;$('tot').value=D.total;$('pre').value=D.premio}
  $('time').hidden=!D.codigo;if(D.codigo){$('cod').textContent=D.codigo;const h=D.equipe.map(m=>`<div class="mb"><span><b>${esc(m.nome)}</b><small>${m.papel=='dono'?'Dono':m.aprovado?'Barbeiro':'Quer entrar · '+esc(fone(m.telefone))}</small></span>${m.papel=='dono'?'':(m.aprovado?'':`<button data-ap="${esc(m.id)}">Aprovar</button>`)+`<button class="o" data-rm="${esc(m.id)}">${m.aprovado?'Remover':'Recusar'}</button>`}</div>`).join('');if(h!==carrega.h){$('ml').innerHTML=h;carrega.h=h}}
  const P=D.pedidos||[];$('peds').hidden=!P.length;const ph=P.map(p=>`<div class="mb" style="flex-wrap:wrap"><span style="flex:1 1 60%"><b>${esc(p.nome)}</b><small>${p.tipo=='equipe'?'Barbeiro':'Cliente'} · ${esc(fone(p.telefone))}</small></span><b style="font-size:24px;font-weight:800;letter-spacing:.08em">${esc(p.codigo)}</b><button data-id="${esc(p.id)}" data-t="${esc(p.tipo)}" data-c="${esc(p.codigo)}" data-s="1" style="flex:1 1 40%">Liberar</button><button class="o" data-id="${esc(p.id)}" data-t="${esc(p.tipo)}" data-c="${esc(p.codigo)}" style="flex:1 1 40%">Recusar</button></div>`).join('');if(ph!==carrega.p){$('pl').innerHTML=ph;carrega.p=ph}
  lista();mostra('app')}
@@ -52,6 +53,10 @@ $('fx').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('de').textContent='
 $('lista').onclick=e=>{const b=e.target.closest('[data-id]');if(b){$('de').textContent='';abre(b.dataset.id)}};$('busca').oninput=lista;
 async function dono(a,x={}){$('te').textContent='';try{const r=await rpc('fid_dono',{p_sessao:S,p_acao:a,...x});if(r.erro)$('te').textContent=r.erro;await carrega()}catch(e){$('te').textContent=SEM}}
 $('ml').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ap)return dono('aprovar',{p_membro:b.dataset.ap});if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar'}else dono('remover',{p_membro:b.dataset.rm})};
+// Foto da barbearia: o dono escolhe, e ela aparece para a equipe e para os clientes
+async function salvaFoto(l){const b=$('fb');b.disabled=true;$('fe').textContent='Salvando…';try{const r=await rpc('fid_mudar_logo',{p_sessao:S,p_logo:l});if(r.erro)$('fe').textContent=r.erro;else{poeLogo(l);$('fo').hidden=!l;$('fe').textContent=l?'Foto salva. Seus clientes veem a nova ao abrir o cartão.':'Logo original de volta.'}}catch(e){$('fe').textContent=SEM}b.disabled=false}
+$('fb').onclick=()=>$('ff').click();$('fo').onclick=()=>salvaFoto(null);
+$('ff').onchange=async()=>{const f=$('ff').files[0];$('ff').value='';if(!f)return;let l;try{l=await reduzFoto(f)}catch(e){$('fe').textContent='Não consegui abrir esta foto. Tente outra.';return}await salvaFoto(l)};
 $('nc').onclick=async()=>{const b=$('nc');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo: o código atual para de valer'}else{delete b.dataset.ok;b.textContent='Trocar código';await dono('novo_codigo')}};
 const copia=async(b,t,ok)=>{try{await navigator.clipboard.writeText(t);b.textContent=ok}catch(e){b.textContent='Não consegui copiar'}};
 $('conv').onclick=()=>copia($('conv'),`Entre na equipe do cartão fidelidade da ${D.nome}: ${LK}equipe/ Toque em "Primeira vez? Fazer meu cadastro" e use o código ${D.codigo}`,'Convite copiado');
