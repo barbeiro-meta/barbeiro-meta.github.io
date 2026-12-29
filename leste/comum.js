@@ -16,7 +16,7 @@ function confete(pai=document.body){tocaConfete();const v=document.createElement
  const estoura=(px,py,n,a0,a1,f,t)=>{for(let i=0;i<n;i++){const a=R(a0,a1),s=R(.35,1)*f;P.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t,w:R(7,12),h:R(5,16),g:R(0,6),vg:R(-9,9),b:R(0,6),c:cor[i%8],r:i%4==0})}};
  const F=Math.sqrt(H)*46;
  if(calmo)for(let i=0;i<90;i++)P.push({x:R(0,W),y:R(0,H*.75),vx:0,vy:0,t:0,w:R(7,12),h:R(5,16),g:R(0,6),vg:0,b:1.5,c:cor[i%8],r:i%4==0});
- else{estoura(W/2,H*.35,90,0,6.283,F*.6,0);estoura(0,H*.8,60,-1.45,-.75,F*1.25,.25);estoura(W,H*.8,60,-2.4,-1.7,F*1.25,.25);estoura(W*.25,H*.25,45,0,6.283,F*.5,.8);estoura(W*.75,H*.25,45,0,6.283,F*.5,1.1)}
+ else{estoura(W/2,H*.35,90,0,6.283,F*.6,0);estoura(0,H*.8,60,-1.45,-.75,F*1.25,0);estoura(W,H*.8,60,-2.4,-1.7,F*1.25,0);estoura(W*.25,H*.25,45,0,6.283,F*.5,0);estoura(W*.75,H*.25,45,0,6.283,F*.5,0)}
  const fim=calmo?2.5:4.8;let ini=0,ult=0;
  const q=ms=>{if(!ini)ini=ult=ms;const T=(ms-ini)/1000,dt=Math.min((ms-ult)/1000,.04);ult=ms;x.clearRect(0,0,W,H);
   if(T>fim||!v.isConnected)return v.remove();x.globalAlpha=Math.min(1,(fim-T)/.9);
@@ -30,7 +30,5 @@ const liberaSom=()=>{try{if(!som){som=new(window.AudioContext||window.webkitAudi
 function tocaConfete(){if(!som||!somBuf||som.state!='running'){if(Date.now()>devendo)devendo=Date.now()+4500;return} // sem toque ainda: toca se a pessoa tocar na tela durante os confetes
  devendo=0;try{if(navigator.audioSession){navigator.audioSession.type='playback';setTimeout(()=>navigator.audioSession.type='auto',3000)}}catch(e){} // iPhone no silencioso
 
- // Um estouro para cada explosão na tela: [segundo, volume, velocidade]
- const L=matchMedia('(prefers-reduced-motion:reduce)').matches?[[0,.9,1]]:[[0,.9,1],[.25,.6,.88],[.8,.45,1.12],[1.1,.5,.95]];
- for(const [t,v,r] of L){const n=som.createBufferSource(),g=som.createGain();n.buffer=somBuf;n.playbackRate.value=r;g.gain.value=v;n.connect(g);g.connect(som.destination);n.start(som.currentTime+t)}
+ const n=som.createBufferSource();n.buffer=somBuf;n.connect(som.destination);n.start(); // um estouro só
  tocaConfete.vezes=(tocaConfete.vezes||0)+1}
