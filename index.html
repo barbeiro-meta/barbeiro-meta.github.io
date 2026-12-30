@@ -74,6 +74,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
  </form>
 </section>
 
+<section id="esp" class="auth" hidden>
+ <div class="card" style="text-align:center">
+  <h3 style="font-size:20px;margin-bottom:8px">Esperando aprovação</h3>
+  <p style="margin-bottom:16px">Seu pedido chegou para o dono da barbearia. Assim que ele aprovar, o painel abre aqui sozinho.</p>
+  <button class="btn" id="esv" style="width:100%">Já fui aprovado</button>
+ </div>
+ <button class="lnk" data-sair>Sair desta conta</button>
+</section>
 <section id="onb" class="auth" hidden>
  <h1>Bem-vindo!</h1>
  <p>Escolha como você vai usar o painel.</p>
@@ -229,10 +237,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 </section>
 <section class="wrap cfg" id="eqv" hidden>
  <h2>Código de convite</h2>
- <p class="dica">Mande este código para seus barbeiros. Eles criam a conta neste mesmo link e digitam o código.</p>
+ <p class="dica">Cada código vale para uma pessoa só e troca sozinho depois de usado. O barbeiro cria a conta neste mesmo link, digita o código e espera você aprovar.</p>
  <div class="code card"><b id="cod"></b><button class="ghost" id="cpy">Copiar</button></div>
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Comissão da equipe</h2><button class="ghost" id="rfr">Atualizar</button></div>
  
+ <div id="pend"></div>
  <div id="mems"></div>
  <h2>Ranking do mês</h2>
  <p class="dica">Quem ganhou mais comissão no mês fica em primeiro.</p>
@@ -275,7 +284,7 @@ const WKS=()=>{const n=dim(),w=[];let a=1;for(let d=2;d<=n;d++)if(new Date(Y,MO,
 const wof=d=>WKS().findIndex(([a,b])=>d>=a&&d<=b);
 const hoje=d=>Y===NOW.getFullYear()&&MO===NOW.getMonth()&&d===NOW.getDate();
 const toast=t=>{const e=q('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),4000)};
-const show=id=>{for(const s of ['load','auth','onb','app','rst'])q(s).hidden=s!==id};
+const show=id=>{for(const s of ['load','auth','onb','app','rst','esp'])q(s).hidden=s!==id};
 const tr=m=>{m=String(m||'');if(/Invalid login/i.test(m))return 'E-mail ou senha errados.';if(/already registered/i.test(m))return 'Esse e-mail já tem conta. Toque em "Já tenho conta" e entre.';if(/Password should/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';if(/Email not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar (veja sua caixa de entrada).';if(/valid email|invalid format/i.test(m))return 'Digite um e-mail válido.';if(/fetch|network/i.test(m))return 'Sem conexão. Verifique a internet.';return m};
 
 const mk=x=>({...x,c:Math.round(num(x.valor)*Math.min(100,num(x.pct)))/100,m:Math.round(num(x.meta_semana))});
@@ -317,7 +326,8 @@ async function boot(s){
  const r=await SB.from('membros').select('*,barbearias(nome,codigo)').eq('user_id',U.id);
  if(r.error){toast('Erro ao carregar: '+tr(r.error.message));show('auth');return}
  if(!r.data.length){M=null;show('onb');return}
- M=r.data[0];await loadAll();show('app');setTab(TAB)}
+ if(!r.data.some(m=>m.aprovado)){M=null;show('esp');return}
+ M=r.data.find(m=>m.aprovado);await loadAll();show('app');setTab(TAB)}
 SB.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){RECOV=true;setTimeout(()=>show('rst'),0);return}if(ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED')return;setTimeout(()=>boot(s),0)});
 const reboot=async()=>{M=null;const {data}=await SB.auth.getSession();boot(data.session)};
 const onb=async(fn,args,e)=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;q('oer').textContent='';
@@ -387,10 +397,14 @@ const cout=x=>{x=mk(x);return `Barbeiro ganha <b>${R(x.c)}</b> por ${x.tipo==='s
 const card=x=>`<div class="cf card" data-id="${esc(x.id)}"><input class="cn" data-f="nome" value="${esc(x.nome)}" placeholder="${x.tipo==='servico'?'Nome do serviço':'Nome do produto'}" aria-label="Nome"><div class="cg"><label>Valor<span class="in"><em>R$</em><input data-f="valor" inputmode="decimal" value="${vs(x.valor)}" placeholder="0"></span></label><label>% barbeiro<span class="in"><input data-f="pct" inputmode="decimal" value="${vs(x.pct)}" placeholder="0"><em>%</em></span></label><label>Meta/sem.<span class="in"><input data-f="meta_semana" inputmode="numeric" value="${vs(x.meta_semana)}" placeholder="0"></span></label></div><div class="cout">${cout(x)}</div><button class="ghost del" data-del="${esc(x.id)}">Remover</button></div>`;
 const cres=()=>{const G=GOAL();q('cres').innerHTML=`<div style="font-size:14px;color:var(--mut)">Batendo todas as metas da semana, cada barbeiro ganha</div><div class="big" style="font-size:clamp(32px,9vw,44px);margin:6px 0">${R(G)}</div><p>No mês (${WKS().length} semanas): <b style="color:var(--ink)">${R(G*WKS().length)}</b> · ${ALL.length} itens nas metas</p>`};
 const drawCfg=()=>{q('cs').innerHTML=S.map(card).join('');q('cp').innerHTML=P.map(card).join('');cres()};
-function drawEq(){q('cod').textContent=(M.barbearias&&M.barbearias.codigo)||'——';
+// Lê a equipe e o código atual (ele muda a cada pessoa que entra)
+async function loadEq(){const [a,b]=await Promise.all([SB.from('membros').select('*').eq('barbearia_id',B()),SB.from('barbearias').select('nome,codigo').eq('id',B()).single()]);if(!a.error)MEM=a.data;if(!b.error&&M)M.barbearias=b.data}
+function drawEq(){const PD=MEM.filter(m=>!m.aprovado),EQ=MEM.filter(m=>m.aprovado);
+ q('pend').innerHTML=PD.map(m=>`<div class="mem card"><span class="av" aria-hidden="true">${esc((String(m.nome||'?').trim()[0]||'?').toUpperCase())}</span><div style="grid-column:2/-1"><b>${esc(m.nome)||'Sem nome'}</b><small>Quer entrar na equipe</small></div><div style="grid-column:1/-1;display:flex;gap:8px;margin-top:6px"><button class="btn" style="flex:1" data-apm="${esc(m.user_id)}">Aprovar</button><button class="ghost" style="flex:1" data-rmm="${esc(m.user_id)}">Recusar</button></div></div>`).join('');
+ q('cod').textContent=(M.barbearias&&M.barbearias.codigo)||'——';
  const w=wof(DAY),[a,b]=WKS()[w];
- q('mems').innerHTML=MEM.map(m=>{const ag=agg(m.user_id),sw=sumW(w,ag),sm=sumM(ag);return `<div class="mem card">${AV(m)}<div><b>${esc(m.nome)||'Sem nome'}</b><small>${m.papel==='dono'?'Dono':'Barbeiro'} · ${sm.n} ${sm.n===1?'feito':'feitos'} no mês</small></div><div class="v"><small>Semana</small>${R(sw.c)}</div><div class="v"><small>Mês</small>${R(sm.c)}</div>${U&&m.user_id!==U.id?`<button class="ghost rm" data-rmm="${esc(m.user_id)}">Excluir da equipe</button>`:''}</div>`}).join('')||'<p class="vz">Ninguém entrou ainda. Mande o código para sua equipe.</p>';
- const rk=MEM.map(m=>({m,s:sumM(agg(m.user_id))})).sort((x,y)=>y.s.c-x.s.c||y.s.n-x.s.n);
+ q('mems').innerHTML=EQ.map(m=>{const ag=agg(m.user_id),sw=sumW(w,ag),sm=sumM(ag);return `<div class="mem card">${AV(m)}<div><b>${esc(m.nome)||'Sem nome'}</b><small>${m.papel==='dono'?'Dono':'Barbeiro'} · ${sm.n} ${sm.n===1?'feito':'feitos'} no mês</small></div><div class="v"><small>Semana</small>${R(sw.c)}</div><div class="v"><small>Mês</small>${R(sm.c)}</div>${U&&m.user_id!==U.id?`<button class="ghost rm" data-rmm="${esc(m.user_id)}">Excluir da equipe</button>`:''}</div>`}).join('')||'<p class="vz">Ninguém entrou ainda. Mande o código para sua equipe.</p>';
+ const rk=EQ.map(m=>({m,s:sumM(agg(m.user_id))})).sort((x,y)=>y.s.c-x.s.c||y.s.n-x.s.n);
  q('rnk').innerHTML=rk.map((o,i)=>`<div class="rk card${i===0&&o.s.c>0?' p1':''}"><div class="ps">${i+1}º</div>${AV(o.m)}<div><b>${esc(o.m.nome)||'Sem nome'}</b><small>${o.s.n} ${o.s.n===1?'feito':'feitos'} no mês</small></div><div class="v">${R(o.s.c)}</div></div>`).join('')||'<p class="vz">O ranking aparece quando a equipe entrar.</p>'}
 function setTab(t){if(!DONO())t='met';TAB=t;q('tabs').hidden=!DONO();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -429,13 +443,17 @@ document.addEventListener('click',async e=>{if(e.target.id==='mdl'){closeM();ret
   if(r.error){toast('Não consegui adicionar: '+tr(r.error.message));return}IT.push(r.data);prep();drawCfg();const el=document.querySelector(`.cf[data-id="${r.data.id}"] .cn`);if(el){el.focus();el.scrollIntoView({block:'center'})}return}
  if(t.dataset.del){const x=IT.find(o=>o.id===t.dataset.del);if(!x)return;
   ask(`Remover "${String(x.nome||'').trim()||'Sem nome'}"? Ele sai das metas de todos, junto com as vendas já marcadas dele.`,async()=>{const r=await SB.from('itens').delete().eq('id',x.id);if(r.error){toast('Não consegui remover: '+tr(r.error.message));return}IT=IT.filter(o=>o!==x);VD=VD.filter(v=>v.item_id!==x.id);prep();drawCfg()},'Remover item?');return}
+ if(t.id==='esv'){t.disabled=true;await reboot();t.disabled=false;return}
+ if(t.dataset.apm){t.disabled=true;const r=await SB.from('membros').update({aprovado:true}).eq('user_id',t.dataset.apm).eq('barbearia_id',B()).select('user_id');
+  if(r.error||!r.data.length){t.disabled=false;toast('Não consegui aprovar. Tente de novo.');return}await loadEq();drawEq();toast('Aprovado!');return}
  if(t.dataset.rmm){const m=MEM.find(o=>o.user_id===t.dataset.rmm);if(!m)return;const nm=String(m.nome||'').trim()||'Sem nome';
-  ask(`Excluir ${nm} da equipe? Essa pessoa perde o acesso ao painel desta barbearia.`,async()=>{const r=await SB.from('membros').delete().eq('user_id',m.user_id).eq('barbearia_id',B());if(r.error){toast('Não consegui excluir: '+tr(r.error.message));return}MEM=MEM.filter(o=>o!==m);drawEq()},'Excluir colaborador?');return}
+  ask(!m.aprovado?`Recusar o pedido de ${nm}?`:`Excluir ${nm} da equipe? Essa pessoa perde o acesso ao painel desta barbearia.`,async()=>{const r=await SB.from('membros').delete().eq('user_id',m.user_id).eq('barbearia_id',B());if(r.error){toast('Não consegui excluir: '+tr(r.error.message));return}MEM=MEM.filter(o=>o!==m);drawEq()},m.aprovado?'Excluir colaborador?':'Recusar pedido?');return}
  if(t.id==='cpy'){try{await navigator.clipboard.writeText(q('cod').textContent);t.textContent='Copiado!';setTimeout(()=>t.textContent='Copiar',1500)}catch(err){toast('Segure o código para copiar.')}return}
- if(t.id==='rfr'){t.disabled=true;const r=await SB.from('membros').select('*').eq('barbearia_id',B());if(!r.error)MEM=r.data;await loadV();t.disabled=false}});
+ if(t.id==='rfr'){t.disabled=true;await loadEq();await loadV();t.disabled=false}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('mdl').hidden)closeM()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M)loadV()});
-setInterval(async()=>{if(document.hidden||!M||TAB!=='eq'||!DONO())return;const r=await SB.from('membros').select('*').eq('barbearia_id',B());if(!r.error)MEM=r.data;loadV()},15000);
+setInterval(()=>{if(!document.hidden&&U&&!M&&!q('esp').hidden)reboot()},15000);
+setInterval(async()=>{if(document.hidden||!M||TAB!=='eq'||!DONO())return;await loadEq();loadV()},15000);
 }
 </script>
 </body></html>
